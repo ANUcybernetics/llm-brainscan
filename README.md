@@ -39,8 +39,8 @@ JetPack 6.x ships Python 3.10 and the only CUDA-enabled torch wheels for
 aarch64 + CUDA 12.6 are cp310 (via
 [jetson-ai-lab](https://pypi.jetson-ai-lab.io)). The wheel source is already
 declared in `pyproject.toml` with a `python_version == '3.10'` marker, so
-`uv sync` picks the right wheel automatically — just pin Python 3.10
-locally and install the audio backend:
+`uv sync` picks the right wheel automatically — just pin Python 3.10 locally and
+install the audio backend:
 
 ```sh
 cat > mise.local.toml <<EOF
@@ -71,19 +71,19 @@ canvas pixel per parameter). `--save-images` writes frames to `output/frames/`.
 ### Seed corpus
 
 The exhibition uses **PG-19** (~11 GB of Project Gutenberg books published
-before 1919) as its seed corpus. On the Jetson it lives at `/ssd/brainscan/data/pg19.bin` and
-is passed via `--data`. Build it once with the inline-deps download script:
+before 1919) as its seed corpus. On the Jetson it lives at
+`/ssd/brainscan/data/pg19.bin` and is passed via `--data`. Build it once with
+the inline-deps download script:
 
 ```sh
 mise exec -- uv run scripts/download_pg19.py data/pg19.bin
 mise exec -- uv run python -m brainscan.train --data data/pg19.bin
 ```
 
-If `--data` is omitted the train loop falls back to **Tiny Shakespeare**
-(~1 MB, auto-downloaded to `data/shakespeare.txt`). That is only useful for
-quick dev runs and tests — at 28 M parameters the model memorises it within a
-few thousand steps, so weight evolution stops being interesting almost
-immediately.
+If `--data` is omitted the train loop falls back to **Tiny Shakespeare** (~1 MB,
+auto-downloaded to `data/shakespeare.txt`). That is only useful for quick dev
+runs and tests — at 28 M parameters the model memorises it within a few thousand
+steps, so weight evolution stops being interesting almost immediately.
 
 ## Architecture
 

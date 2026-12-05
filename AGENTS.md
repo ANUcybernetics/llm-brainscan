@@ -2,14 +2,13 @@
 
 ## Project overview
 
-Visualise a character-level GPT's weight matrices during training. The canvas
-is 8K (7680 × 4320, one pixel per parameter), which is the design target; the
+Visualise a character-level GPT's weight matrices during training. The canvas is
+8K (7680 × 4320, one pixel per parameter), which is the design target; the
 exhibition panel currently runs at 4K@60 (see "Display layout"). The model has
-~30M params; the bottom 224px of
-the canvas is a two-lane text strip carrying a live conversation between the
-audience (via mic) and the model (via streaming generation). The piece resets
-(the weekly rebirth below) at a configured weekday and wall-clock time, so
-visitors in the same week see the same brain growing.
+~30M params; the bottom 224px of the canvas is a two-lane text strip carrying a
+live conversation between the audience (via mic) and the model (via streaming
+generation). The piece resets (the weekly rebirth below) at a configured weekday
+and wall-clock time, so visitors in the same week see the same brain growing.
 
 ## Stack
 
