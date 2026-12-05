@@ -5,11 +5,12 @@ inference, displayed on a 7680×4320 (8K) canvas with one pixel per parameter.
 
 ## Concept
 
-A character-level GPT with ~32M trainable parameters --- sized so that every
+A character-level GPT with ~28M trainable parameters --- sized so that every
 parameter gets exactly one pixel of an 8K canvas (7680×4320 = 33,177,600
-pixels). The exhibition display currently runs at 4K@60, which shows one canvas
-pixel in every 2×2 block. Watch the model learn in real time: see attention
-heads form, MLP features sharpen, and embedding clusters emerge.
+pixels), with the remainder left for gutters, labels and the text strip. The
+exhibition display currently runs at 4K@60, which shows one canvas pixel in
+every 2×2 block. Watch the model learn in real time: see attention heads form,
+MLP features sharpen, and embedding clusters emerge.
 
 The byte-level vocabulary (256 tokens) keeps embedding overhead under 1%, so
 nearly all pixels show the transformer weights where the interesting learning
@@ -103,12 +104,12 @@ src/brainscan/
 
 ## Display layout
 
-Information flows left to right across the 8K canvas. The top 4128px contains
+Information flows left to right across the 8K canvas. The top 4096px contains
 weight matrices (one pixel per parameter), separated by 40 px section gutters
 and labelled by an in-gutter section band (`EMBED`, `BLK 0..7`, `OUT`). Inside
 each transformer block, attn and mlp groups are split by a 20 px gutter; the
 four substantial matrices carry tiny labels `qkv`, `proj`, `up`, `down`. The
-bottom 192 px is a three-band text strip (audience / model / captions).
+bottom 224 px is a two-lane text strip (audience / model).
 
 ```
  7680 px
@@ -117,7 +118,7 @@ bottom 192 px is a three-band text strip (audience / model / captions).
 │EMBE│  BLK 0  │  BLK 1  │       │  BLK 7  │OUT │ │ 24 px section-label band
 │ wte│  qkv    │  qkv    │       │  qkv    │ln_f│ │
 │ wpe│  c_attn │  c_attn │       │  c_attn │... │ │
-│    │  proj   │  proj   │       │  proj   │head│ │ 4128 px weight region
+│    │  proj   │  proj   │       │  proj   │head│ │ 4096 px weight region
 │    │  c_proj │  c_proj │       │  c_proj │    │ │ (gutters zero-padded)
 │    │  ─ ─ ─  │  ─ ─ ─  │       │  ─ ─ ─  │    │ │ 20 px attn/mlp gutter
 │    │  up     │  up     │       │  up     │    │ │
@@ -127,14 +128,13 @@ bottom 192 px is a three-band text strip (audience / model / captions).
 └────┴─────────┴─────────┴   …   ┴─────────┴────┘ ▼
                 40 px section gutters
 ┌────────────────────────────────────────────────┐ ▲
-│ Audience lane (90 px, 3× scale, warm cream)    │ │
-│ Model lane    (90 px, 3× scale, cool ramp)     │ │ 192 px text strip
-│ Captions     (12 px, 1× scale, dim grey)       │ │
+│ Audience lane (112 px, 4× scale, warm cream)   │ │ 224 px text strip
+│ Model lane    (112 px, 4× scale, cool ramp)    │ │
 └────────────────────────────────────────────────┘ ▼
 ```
 
-The default model is `n_embd=540`, yielding ~28 M parameters --- about 7 %
-smaller than before, to make room for the new chrome.
+The default model is `n_embd=540`, yielding ~28 M parameters, which leaves room
+for the gutters and labels inside the 4096 px weight region.
 
 ## Hardware
 
