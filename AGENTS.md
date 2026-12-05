@@ -2,9 +2,11 @@
 
 ## Project overview
 
-Visualise a character-level GPT's weight matrices during training on an 8K
-display (one pixel per parameter). The model has ~30M params; the bottom 224px
-of the display is a two-lane text strip carrying a live conversation between the
+Visualise a character-level GPT's weight matrices during training. The canvas
+is 8K (7680 × 4320, one pixel per parameter), which is the design target; the
+exhibition panel currently runs at 4K@60 (see "Display layout"). The model has
+~30M params; the bottom 224px of
+the canvas is a two-lane text strip carrying a live conversation between the
 audience (via mic) and the model (via streaming generation). The piece resets
 (the weekly rebirth below) at a configured weekday and wall-clock time, so
 visitors in the same week see the same brain growing.
@@ -27,6 +29,14 @@ visitors in the same week see the same brain growing.
 - dev machine has an RTX 6000 Ada; Jetson is the deployment target
 
 ## Display layout
+
+The logical canvas is always 7680 × 4320 (`layout.py:WIDTH`/`HEIGHT`). The live
+renderer sizes its window to the primary monitor's current video mode and the
+fragment shader samples the canvas by normalised screen position, so the output
+mode is set outside this repo (xrandr on the Jetson). At the deployed 3840 ×
+2160 each screen pixel shows one canvas pixel in every 2 × 2 block: a quarter of
+the parameters, and the lane glyphs at half size. Native 8K shows every
+parameter 1:1.
 
 The top 4128px contains weight matrices laid out left to right: `EMBED` → 8
 block columns (`BLK 0..7`) → `OUT`. Sections are separated by 40 px gutters;

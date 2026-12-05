@@ -1,14 +1,15 @@
 # LLM Brainscan
 
 Visualise transformer weight changes during training and activations during
-inference, displayed on an 8K screen with one pixel per parameter.
+inference, displayed on a 7680×4320 (8K) canvas with one pixel per parameter.
 
 ## Concept
 
 A character-level GPT with ~32M trainable parameters --- sized so that every
-parameter gets exactly one pixel on an 8K display (7680×4320 = 33,177,600
-pixels). Watch the model learn in real time: see attention heads form, MLP
-features sharpen, and embedding clusters emerge.
+parameter gets exactly one pixel of an 8K canvas (7680×4320 = 33,177,600
+pixels). The exhibition display currently runs at 4K@60, which shows one canvas
+pixel in every 2×2 block. Watch the model learn in real time: see attention
+heads form, MLP features sharpen, and embedding clusters emerge.
 
 The byte-level vocabulary (256 tokens) keeps embedding overhead under 1%, so
 nearly all pixels show the transformer weights where the interesting learning
@@ -65,7 +66,7 @@ mise exec -- uv run python -m brainscan.train --live --save-images
 ```
 
 `--live` opens a fullscreen window showing weight matrices in real time (one
-pixel per parameter). `--save-images` writes frames to `output/frames/`.
+canvas pixel per parameter). `--save-images` writes frames to `output/frames/`.
 
 ### Seed corpus
 
@@ -138,8 +139,8 @@ smaller than before, to make room for the new chrome.
 ## Hardware
 
 - **dev**: any machine with a CUDA GPU and a Vulkan-capable display
-- **target**: NVIDIA Jetson Orin 64GB connected to an 8K display (1:1 pixel
-  mapping, disable torch.compile for ARM64)
+- **target**: NVIDIA Jetson Orin 64GB connected to an 8K panel, driven at 4K@60
+  (an 8K signal needs 1:1 pixel mapping; disable torch.compile for ARM64)
 
 The `--live` mode uses rendercanvas with GLFW for fullscreen presentation. On
 the Jetson's shared memory architecture, the fragment shader normalises weights
