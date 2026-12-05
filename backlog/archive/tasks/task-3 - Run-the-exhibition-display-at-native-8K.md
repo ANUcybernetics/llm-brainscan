@@ -3,8 +3,8 @@ id: TASK-3
 title: Run the exhibition display at native 8K
 status: To Do
 assignee: []
-created_date: '2026-05-21 23:49'
-updated_date: '2026-05-25 06:22'
+created_date: '2026-05-21T23:49:00Z'
+updated_date: '2026-12-05T12:16:31Z'
 labels:
   - deployment
   - jetson
@@ -39,3 +39,9 @@ Non-urgent: 4K@60 is a fine interim state. At native 8K, brainscan training thro
 - [ ] #3 Native 8K survives a clean reboot with no manual intervention, returning to 7680x4320 automatically
 - [ ] #4 README deployment section documents the Samsung QN900D TV setup: the Cable Matters cable, HDMI port, Input Signal Plus, and how to set and persist native 8K
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Archived by audit 2026-12-05: no work since the 8K@60+DSC failure on 2026-05-25 (6204399); still blocked on the Cable Matters firmware update, and the piece runs at 4K@60. Reopen if the installation is shown again and the cable can be updated.
+<!-- SECTION:NOTES:END -->
