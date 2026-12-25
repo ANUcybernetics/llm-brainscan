@@ -43,6 +43,7 @@ packages = ["src/brainscan"]
 exclude = ["scripts/"]
 
 [tool.uv]
+exclude-newer = "7 days"
 override-dependencies = ["onnxruntime<1.24", "numpy<2"]
 
 [tool.uv.sources]
