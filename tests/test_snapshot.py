@@ -1,7 +1,5 @@
 import torch
-from conftest import SMALL_CONFIG
 
-from brainscan.model import GPT
 from brainscan.snapshot import capture_weights
 
 

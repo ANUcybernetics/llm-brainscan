@@ -1,6 +1,6 @@
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 
 
 class CausalSelfAttention(nn.Module):
@@ -80,7 +80,7 @@ class GPT(nn.Module):
     def forward(
         self, idx: torch.Tensor, targets: torch.Tensor | None = None
     ) -> tuple[torch.Tensor, torch.Tensor | None]:
-        B, T = idx.size()
+        _, T = idx.size()
         assert self.sequence_len >= T
         pos = torch.arange(0, T, dtype=torch.long, device=idx.device)
         x = self.wte(idx) + self.wpe(pos)

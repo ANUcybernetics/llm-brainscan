@@ -5,7 +5,7 @@ import numpy as np
 import torch
 from conftest import SMALL_CONFIG
 
-from brainscan.conversation import Conversation, ListenerSnapshot
+from brainscan.conversation import ListenerSnapshot
 from brainscan.data import prepare_batches
 from brainscan.lanes import LaneBuffer
 from brainscan.model import GPT

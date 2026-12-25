@@ -1,7 +1,7 @@
 """Integration tests that drive train.main() with a fake listener."""
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 from brainscan import train
 

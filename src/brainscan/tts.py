@@ -18,12 +18,12 @@ sd: Any = None
 try:
     import sounddevice as _sounddevice
     sd = _sounddevice
-except Exception:  # pragma: no cover
+except Exception:  # noqa: BLE001, S110  # pragma: no cover
     pass
 
 
 def _load_voice(voice: str) -> Any:
-    from piper import PiperVoice  # ty: ignore[unresolved-import]
+    from piper import PiperVoice  # ty: ignore[import-not-found]
 
     return PiperVoice.load(voice)
 
@@ -43,7 +43,7 @@ class TTSEngine:
         if enabled:
             try:
                 self._voice = _load_voice(voice)
-            except Exception as e:  # pragma: no cover
+            except Exception as e:  # noqa: BLE001  # pragma: no cover
                 log.warning("TTS disabled: failed to load voice %s: %s", voice, e)
                 self.enabled = False
 

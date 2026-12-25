@@ -1,6 +1,6 @@
 import numpy as np
 
-from brainscan.lanes import LaneBuffer, ATTR_PARTIAL, ATTR_SOURCE_TAG
+from brainscan.lanes import ATTR_PARTIAL, ATTR_SOURCE_TAG, LaneBuffer
 
 
 class TestLaneBufferConstruction:
@@ -108,7 +108,7 @@ class TestLaneBufferReplaceTail:
         buf.replace_tail("hi", attrs=ATTR_PARTIAL)
         buf.commit_partial(prefix="> mic > ", attrs=ATTR_SOURCE_TAG)
         chars, attrs, _ = buf.snapshot()
-        expected = list("> mic > ".encode("utf-8"))
+        expected = list(b"> mic > ")
         assert chars[0] == expected[0]
         assert not (attrs[buf.count - 1] & ATTR_PARTIAL)
 

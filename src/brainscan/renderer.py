@@ -25,7 +25,6 @@ import wgpu
 
 from brainscan import tuning
 from brainscan.font import (
-    LANE_GLYPH_H,
     LANE_GLYPH_W,
     generate_font_atlas,
     generate_lane_font_atlas,

@@ -3,11 +3,10 @@ import threading
 import numpy as np
 import pytest
 
+from brainscan.font import LANE_GLYPH_H, LANE_GLYPH_W
 from brainscan.layout import TextOverlay
 from brainscan.renderer import (
     COLORMAP_THERMAL,
-    LANE_GLYPH_H,
-    LANE_GLYPH_W,
     LANE_SCALE,
     LaneFrame,
     LiveRenderer,
@@ -506,7 +505,7 @@ class TestLiveRenderer:
                 for i in range(50):
                     data = np.full(32 * 32, float(i), dtype=np.float32)
                     live_renderer.update(data)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [threading.Thread(target=writer) for _ in range(4)]

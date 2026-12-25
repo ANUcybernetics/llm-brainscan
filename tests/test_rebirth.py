@@ -1,7 +1,7 @@
 import datetime as dt
-from pathlib import Path
 
 import torch
+from conftest import SMALL_CONFIG
 
 from brainscan.model import GPT
 from brainscan.rebirth import (
@@ -13,7 +13,6 @@ from brainscan.rebirth import (
     rotate_audience_log,
     step_rebirth_phase,
 )
-from conftest import SMALL_CONFIG
 
 
 class TestRotateAudienceLog:

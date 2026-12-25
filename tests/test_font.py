@@ -4,7 +4,6 @@ import pytest
 from brainscan.font import (
     GLYPH_COUNT,
     GLYPH_H,
-    GLYPH_W,
     LANE_GLYPH_H,
     LANE_GLYPH_W,
     generate_font_atlas,

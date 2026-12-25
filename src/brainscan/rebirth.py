@@ -183,9 +183,7 @@ class RebirthScheduler:
         target = self._target_for_iso_week(now)
         if now < target:
             return False
-        if self._last_fired_iso_week == _iso_week_key(now.date()):
-            return False
-        return True
+        return self._last_fired_iso_week != _iso_week_key(now.date())
 
     def mark_fired(self, when: dt.datetime) -> None:
         self._last_fired_iso_week = _iso_week_key(when.date())

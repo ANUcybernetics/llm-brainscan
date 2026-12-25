@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import pytest
-import torch
 
 from brainscan.data import TextBuffer, prepare_batches
 

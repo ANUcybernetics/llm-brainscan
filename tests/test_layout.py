@@ -12,7 +12,6 @@ from brainscan.layout import (
     Item,
     Rect,
     Section,
-    TextOverlay,
     compute_layout,
     compute_text_overlays,
     default_sections,

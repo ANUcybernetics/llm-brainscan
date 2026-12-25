@@ -210,7 +210,8 @@ class TestRunAudio:
         mock_stream.__enter__ = MagicMock(return_value=mock_stream)
         mock_stream.__exit__ = MagicMock(return_value=False)
         input_stream = MagicMock(return_value=mock_stream)
-        setattr(sys.modules["sounddevice"], "InputStream", input_stream)
+        # setattr, because ty sees a plain module here
+        setattr(sys.modules["sounddevice"], "InputStream", input_stream)  # noqa: B010
 
         listener._run_audio()
         return input_stream
@@ -365,7 +366,7 @@ class TestPipelineIntegration:
         mock_stream.read = mock_read
         mock_stream.__enter__ = MagicMock(return_value=mock_stream)
         mock_stream.__exit__ = MagicMock(return_value=False)
-        setattr(
+        setattr(  # noqa: B010
             sys.modules["sounddevice"],
             "InputStream",
             MagicMock(return_value=mock_stream),

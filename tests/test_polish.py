@@ -14,9 +14,8 @@ import numpy as np
 import pytest
 
 from brainscan.conversation import Conversation, ConversationState
-from brainscan.renderer import LaneFrame, OffscreenRenderer, _UNIFORM_DTYPE
+from brainscan.renderer import _UNIFORM_DTYPE, LaneFrame, OffscreenRenderer
 from brainscan.train import PulseState, _build_lane_frames
-
 
 # ---------------------------------------------------------------------------
 # Polish 1 & 2 & 3 — LaneFrame field defaults
@@ -68,9 +67,6 @@ class TestDrawUniforms:
         return renderer._res.uniform_data
 
     def test_no_caret_writes_sentinel(self, renderer):
-        cap = renderer.config.lane_capacity
-        chars = np.zeros(cap, dtype=np.uint32)
-        probs = np.zeros(cap, dtype=np.float32)
         # model lane not passed → sentinel
         u = self._render_and_check_uniforms(renderer)
         assert u["model_caret_col"][0] == np.uint32(0xFFFFFFFF)
@@ -304,14 +300,14 @@ class TestPulseStateThreadSafety:
             try:
                 for _ in range(1000):
                     pulse.trigger(0.0)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         def decay_repeatedly():
             try:
                 for _ in range(1000):
                     pulse.decay(0.001, half_life=0.5)
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 errors.append(e)
 
         threads = [

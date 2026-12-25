@@ -9,9 +9,9 @@ should act on (TTS, training-corpus append). All I/O lives outside.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Callable
 
 from brainscan import tuning
 from brainscan.lanes import (
@@ -96,12 +96,15 @@ class Conversation:
         self._last_drift_t = now
 
     def _maybe_enter_listening(self, now: float, listener: ListenerSnapshot) -> None:
-        if self.state == ConversationState.MUSE and listener.in_speech:
-            if now >= self._cooldown_until:
-                self.state = ConversationState.LISTENING
-                # New utterance: fill the drift gap with blank timeline so
-                # the incoming transcript lands at the right edge ("now").
-                self.audience.pad_to_now()
+        if (
+            self.state == ConversationState.MUSE
+            and listener.in_speech
+            and now >= self._cooldown_until
+        ):
+            self.state = ConversationState.LISTENING
+            # New utterance: fill the drift gap with blank timeline so
+            # the incoming transcript lands at the right edge ("now").
+            self.audience.pad_to_now()
 
     def _maybe_handle_partial(self, listener: ListenerSnapshot) -> None:
         if self.state != ConversationState.LISTENING:
