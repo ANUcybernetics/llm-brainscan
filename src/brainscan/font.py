@@ -27,9 +27,7 @@ GLYPH_COUNT = 256
 LANE_GLYPH_W = 32
 LANE_GLYPH_H = 64
 
-_FONT_PATH = (
-    Path(__file__).resolve().parents[2] / "assets" / "IBMPlexMono-Regular.ttf"
-)
+_FONT_PATH = Path(__file__).resolve().parents[2] / "assets" / "IBMPlexMono-Regular.ttf"
 
 _LANE_POINT_SIZE = 52
 """Point size (at 1x) for the lane font. Chosen so IBM Plex Mono's advance
@@ -114,9 +112,7 @@ def generate_lane_font_atlas() -> np.ndarray:
         ImageDraw.Draw(big).text(
             (pen_x, baseline_y), chr(i), font=font, fill=255, anchor="ls"
         )
-        small = big.resize(
-            (LANE_GLYPH_W, LANE_GLYPH_H), Image.Resampling.LANCZOS
-        )
+        small = big.resize((LANE_GLYPH_W, LANE_GLYPH_H), Image.Resampling.LANCZOS)
         data[i] = np.asarray(small, dtype=np.uint8)
 
     return np.frombuffer(data.tobytes(), dtype=np.uint32).copy()

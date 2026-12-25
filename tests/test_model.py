@@ -21,7 +21,9 @@ class TestGPTArchitecture:
         model = GPT()
         total = sum(p.numel() for p in model.parameters())
         layout_pixels = WIDTH * LAYOUT_HEIGHT
-        assert total <= layout_pixels, f"{total} params exceeds layout area {layout_pixels}"
+        assert total <= layout_pixels, (
+            f"{total} params exceeds layout area {layout_pixels}"
+        )
 
     def test_has_expected_layers(self, small_model):
         param_names = {name for name, _ in small_model.named_parameters()}
@@ -173,9 +175,7 @@ class TestStreamingGenerate:
 
     def test_prompt_is_consumed_first(self, device):
         model = GPT(**SMALL_CONFIG).to(device)
-        gen = model.streaming_generate(
-            b"hi", device=device, emit_prompt=True
-        )
+        gen = model.streaming_generate(b"hi", device=device, emit_prompt=True)
         prompt_tokens = [next(gen) for _ in range(2)]
         assert prompt_tokens[0][0] == ord("h")
         assert prompt_tokens[1][0] == ord("i")

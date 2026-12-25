@@ -168,7 +168,8 @@ class SpeechListener:
         cfg = self.config
         log.info(
             "STT audio capture started (chunk=%.2fs, device=%s)",
-            cfg.chunk_seconds, cfg.audio_device,
+            cfg.chunk_seconds,
+            cfg.audio_device,
         )
         with sd.InputStream(
             samplerate=cfg.sample_rate,
@@ -189,7 +190,8 @@ class SpeechListener:
         cfg = self.config
         log.info(
             "STT processor started (model=%s, device=%s)",
-            cfg.model_size, cfg.device,
+            cfg.model_size,
+            cfg.device,
         )
         while not self._stop_event.is_set():
             try:

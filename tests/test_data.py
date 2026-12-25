@@ -98,8 +98,6 @@ class TestPrepareBatchesMixedSeed:
     def test_default_behaviour_unchanged_without_seed(self, device):
         # No seed_corpus -> identical to single-source path
         data = bytes(range(256)) * 100
-        x, y = prepare_batches(
-            data, batch_size=4, sequence_len=16, device=device
-        )
+        x, y = prepare_batches(data, batch_size=4, sequence_len=16, device=device)
         assert x.shape == (4, 16)
         assert y.shape == (4, 16)

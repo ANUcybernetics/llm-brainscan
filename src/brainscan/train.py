@@ -70,6 +70,7 @@ _train_state_history: list[ConversationState] | None = None
 @dataclass
 class PulseState:
     """Thread-safe pulse value with time-based decay."""
+
     _value: float = 0.0
     _last_render_t: float = 0.0
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
@@ -84,7 +85,9 @@ class PulseState:
             self._value = 1.0
             self._last_render_t = now_t
 
-    def decay(self, now_t: float, half_life: float = tuning.PULSE_HALF_LIFE_SECONDS) -> float:
+    def decay(
+        self, now_t: float, half_life: float = tuning.PULSE_HALF_LIFE_SECONDS
+    ) -> float:
         with self._lock:
             dt_elapsed = now_t - self._last_render_t
             if dt_elapsed > 0.0:
@@ -174,8 +177,8 @@ def _build_delta_buffer(buf: np.ndarray, prev_buf: np.ndarray) -> np.ndarray:
     if nonzero.size == 0:
         return np.zeros_like(delta)
     floor, ceil = (
-        float(q) for q in
-        np.quantile(nonzero, [0.5, tuning.WEIGHT_VMAX_PERCENTILE / 100.0])
+        float(q)
+        for q in np.quantile(nonzero, [0.5, tuning.WEIGHT_VMAX_PERCENTILE / 100.0])
     )
     if ceil <= floor:
         # Uniform motion everywhere is, differentially, no signal.
@@ -217,9 +220,7 @@ def _build_lane_frames(
     return audience, model
 
 
-def _process_committed(
-    listener: ListenerSnapshot, training: TextBuffer
-) -> None:
+def _process_committed(listener: ListenerSnapshot, training: TextBuffer) -> None:
     for text in listener.committed:
         log.info("Audience: %s", text)
         training.append(text)
@@ -422,9 +423,7 @@ def main() -> None:
 
     layout_path = output_dir / "layout.json"
     layout_path.write_text(
-        json.dumps(
-            {name: rect.to_dict() for name, rect in layout.items()}, indent=2
-        )
+        json.dumps({name: rect.to_dict() for name, rect in layout.items()}, indent=2)
     )
     print(f"\nLayout saved to {layout_path}")
 
@@ -539,8 +538,7 @@ def main() -> None:
                 snapshot = ListenerSnapshot(
                     committed=committed,
                     partial=partial_holder["text"] or None,
-                    in_speech=bool(partial_holder["text"])
-                    or bool(committed),
+                    in_speech=bool(partial_holder["text"]) or bool(committed),
                 )
                 events = convo.step(
                     now=now_t,
@@ -557,7 +555,9 @@ def main() -> None:
                     duration = tts.speak(ev.text)
                     if duration > 0.0:
                         # extend cooldown so listener doesn't re-trigger on TTS playback
-                        convo._cooldown_until = max(convo._cooldown_until, now_t + duration)
+                        convo._cooldown_until = max(
+                            convo._cooldown_until, now_t + duration
+                        )
                 _process_committed(snapshot, training_data)
 
                 # detect LISTENING → RESPONDING transition (commit)
@@ -588,12 +588,13 @@ def main() -> None:
                 optimiser.step()
 
                 # rebirth state machine
-                is_due = (
-                    rebirth_fade.phase == RebirthPhase.IDLE
-                    and rebirth_sched.due(dt.datetime.now())
+                is_due = rebirth_fade.phase == RebirthPhase.IDLE and rebirth_sched.due(
+                    dt.datetime.now()
                 )
                 rebirth_fade, global_brightness, should_perform = step_rebirth_phase(
-                    rebirth_fade, now_t, is_due,
+                    rebirth_fade,
+                    now_t,
+                    is_due,
                     fade_duration=tuning.REBIRTH_FADE_DURATION_SECONDS,
                 )
                 if should_perform:
@@ -613,9 +614,9 @@ def main() -> None:
                         audience_dir=output_dir / "audience",
                         persist_count=args.persist_audience_cycles,
                         seed=int.from_bytes(
-                            hashlib.sha256(
-                                f"{iso_key}-{args.seed}".encode()
-                            ).digest()[:4],
+                            hashlib.sha256(f"{iso_key}-{args.seed}".encode()).digest()[
+                                :4
+                            ],
                             "big",
                         ),
                     )
@@ -628,7 +629,9 @@ def main() -> None:
                     )
 
                     # Recompute layout/overlays in case n_embd changed.
-                    new_param_counts = {n: p.numel() for n, p in model.named_parameters()}
+                    new_param_counts = {
+                        n: p.numel() for n, p in model.named_parameters()
+                    }
                     if new_param_counts != param_counts:
                         new_layout = compute_layout(
                             new_param_counts,
@@ -695,9 +698,7 @@ def main() -> None:
                             vmax=1.0,
                         )
                         if is_periodic and args.save_images:
-                            save_frame(
-                                canvas, frames_dir / f"frame_{step:06d}.png"
-                            )
+                            save_frame(canvas, frames_dir / f"frame_{step:06d}.png")
                         if is_milestone:
                             day_idx = milestones.index(step)
                             avif_path = snapshots_dir / f"snapshot_day_{day_idx}.avif"
@@ -706,11 +707,15 @@ def main() -> None:
 
                     if live_renderer is not None and is_periodic:
                         buf = _build_weight_buffer(
-                            current_weights, layout, WIDTH, HEIGHT,
+                            current_weights,
+                            layout,
+                            WIDTH,
+                            HEIGHT,
                         )
                         deltas = (
                             _build_delta_buffer(buf, prev_live_buf)
-                            if prev_live_buf is not None and prev_live_buf.shape == buf.shape
+                            if prev_live_buf is not None
+                            and prev_live_buf.shape == buf.shape
                             else None
                         )
                         prev_live_buf = buf

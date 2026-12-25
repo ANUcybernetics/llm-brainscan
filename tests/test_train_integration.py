@@ -1,4 +1,5 @@
 """Integration tests that drive train.main() with a fake listener."""
+
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -45,11 +46,13 @@ def test_listening_then_responding_transition(tmp_path, monkeypatch):
     the conversation enters LISTENING and RESPONDING, the corpus receives
     the committed text, and at least one frame is written."""
 
-    fake = ScriptedListener(script=[
-        (1, "partial", "hel"),
-        (2, "partial", "hello"),
-        (3, "commit", "hello"),
-    ])
+    fake = ScriptedListener(
+        script=[
+            (1, "partial", "hel"),
+            (2, "partial", "hello"),
+            (3, "commit", "hello"),
+        ]
+    )
 
     state_history: list = []
     monkeypatch.setattr(train, "_build_listener", lambda args: fake)
@@ -57,17 +60,27 @@ def test_listening_then_responding_transition(tmp_path, monkeypatch):
 
     args = [
         "train",
-        "--steps", "8",
-        "--snapshot-every", "1",
-        "--n-layer", "1",
-        "--n-head", "1",
-        "--n-embd", "16",
-        "--sequence-len", "16",
-        "--batch-size", "2",
-        "--gen-tokens", "4",
+        "--steps",
+        "8",
+        "--snapshot-every",
+        "1",
+        "--n-layer",
+        "1",
+        "--n-head",
+        "1",
+        "--n-embd",
+        "16",
+        "--sequence-len",
+        "16",
+        "--batch-size",
+        "2",
+        "--gen-tokens",
+        "4",
         "--save-images",
-        "--output-dir", str(tmp_path),
-        "--data", str(tmp_path / "tiny.txt"),
+        "--output-dir",
+        str(tmp_path),
+        "--data",
+        str(tmp_path / "tiny.txt"),
     ]
     (tmp_path / "tiny.txt").write_bytes(b"abcdefghij" * 200)
 
@@ -75,6 +88,7 @@ def test_listening_then_responding_transition(tmp_path, monkeypatch):
     train.main()
 
     from brainscan.conversation import ConversationState
+
     assert ConversationState.LISTENING in state_history, (
         f"never entered LISTENING; states: {state_history}"
     )

@@ -21,6 +21,7 @@ from brainscan.train import PulseState, _build_lane_frames
 # Polish 1 & 2 & 3 — LaneFrame field defaults
 # ---------------------------------------------------------------------------
 
+
 class TestLaneFrameFields:
     def _make_frame(self) -> LaneFrame:
         chars = np.zeros(4, dtype=np.uint32)
@@ -43,8 +44,12 @@ class TestLaneFrameFields:
         chars = np.zeros(4, dtype=np.uint32)
         probs = np.ones(4, dtype=np.float32)
         frame = LaneFrame(
-            chars=chars, attrs_or_probs=probs, count=4,
-            caret_col=7, pulse=0.6, edge_pulse=0.3,
+            chars=chars,
+            attrs_or_probs=probs,
+            count=4,
+            caret_col=7,
+            pulse=0.6,
+            edge_pulse=0.3,
         )
         assert frame.caret_col == 7
         assert frame.pulse == pytest.approx(0.6)
@@ -54,6 +59,7 @@ class TestLaneFrameFields:
 # ---------------------------------------------------------------------------
 # Polish 1/2/3/5 — draw() writes correct uniform values
 # ---------------------------------------------------------------------------
+
 
 class TestDrawUniforms:
     @pytest.fixture
@@ -148,24 +154,31 @@ class TestDrawUniforms:
 # Polish 5 — global_brightness darkens the rendered output
 # ---------------------------------------------------------------------------
 
+
 class TestGlobalBrightnessRender:
     def test_brightness_zero_gives_dark_image(self):
         renderer = OffscreenRenderer(32, 32)
         weights = np.ones(32 * 32, dtype=np.float32)
         img = renderer.render(weights, global_brightness=0.0)
-        assert img[:, :, :3].max() < 5, "global_brightness=0 should give near-black output"
+        assert img[:, :, :3].max() < 5, (
+            "global_brightness=0 should give near-black output"
+        )
 
     def test_brightness_one_is_normal(self):
         renderer = OffscreenRenderer(32, 32)
         weights = np.ones(32 * 32, dtype=np.float32)
         img_full = renderer.render(weights, global_brightness=1.0)
         img_dark = renderer.render(weights, global_brightness=0.5)
-        assert img_full[:, :, :3].astype(float).mean() > img_dark[:, :, :3].astype(float).mean()
+        assert (
+            img_full[:, :, :3].astype(float).mean()
+            > img_dark[:, :, :3].astype(float).mean()
+        )
 
 
 # ---------------------------------------------------------------------------
 # Polish 1 — _build_lane_frames sets caret_col based on convo state
 # ---------------------------------------------------------------------------
+
 
 class TestBuildLaneFramesCaret:
     def test_muse_state_has_caret(self):
@@ -191,6 +204,7 @@ class TestBuildLaneFramesCaret:
 # Polish 2 & 3 — _build_lane_frames passes through pulse values
 # ---------------------------------------------------------------------------
 
+
 class TestBuildLaneFramesPulse:
     def test_commit_pulse_forwarded_to_audience(self):
         convo = Conversation()
@@ -213,6 +227,7 @@ class TestBuildLaneFramesPulse:
 # Polish 5 — uniform struct size sanity
 # ---------------------------------------------------------------------------
 
+
 class TestUniformStructSize:
     def test_dtype_has_new_fields(self):
         names = list(_UNIFORM_DTYPE.names or [])
@@ -230,6 +245,7 @@ class TestUniformStructSize:
 # Polish 1 — caret rendering in GPU output
 # ---------------------------------------------------------------------------
 
+
 class TestCaretRendering:
     def test_caret_visible_in_model_lane(self):
         renderer = OffscreenRenderer(64, 64, model_height=64)
@@ -243,9 +259,7 @@ class TestCaretRendering:
         # column 1 starts at x=LANE_CELL_W=32; leftmost 6px should carry the caret colour
         caret_region = img[:, 32:38, :3]
         # caret colour (0.85, 0.81, 0.94) → ~217/207/240 in uint8
-        assert caret_region.max() > 100, (
-            f"caret not visible; max={caret_region.max()}"
-        )
+        assert caret_region.max() > 100, f"caret not visible; max={caret_region.max()}"
 
     def test_no_caret_when_col_negative(self):
         renderer = OffscreenRenderer(64, 64, model_height=64)
@@ -264,6 +278,7 @@ class TestCaretRendering:
 # ---------------------------------------------------------------------------
 # Polish 2 & 3 — time-based pulse decay
 # ---------------------------------------------------------------------------
+
 
 class TestPulseDecay:
     def test_pulse_decay_is_time_based(self):

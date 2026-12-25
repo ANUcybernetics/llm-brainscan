@@ -63,8 +63,10 @@ class TestRenderConfigBands:
 
     def test_bands_stack_upward_from_bottom(self):
         cfg = RenderConfig(
-            width=7680, height=4320,
-            audience_height=112, model_height=112,
+            width=7680,
+            height=4320,
+            audience_height=112,
+            model_height=112,
         )
         assert cfg.model_y == 4208
         assert cfg.audience_y == 4096
@@ -144,7 +146,9 @@ class TestOffscreenRenderer:
         assert bg_rgb.max() < 30, f"Background should be dark, got max {bg_rgb.max()}"
 
     def test_thermal_colormap(self):
-        renderer = OffscreenRenderer(32, 32, colormap=COLORMAP_THERMAL, audience_height=0, model_height=0)
+        renderer = OffscreenRenderer(
+            32, 32, colormap=COLORMAP_THERMAL, audience_height=0, model_height=0
+        )
         positive = np.ones(32 * 32, dtype=np.float32)
         img_pos = renderer.render(positive)
         negative = -np.ones(32 * 32, dtype=np.float32)
@@ -169,8 +173,12 @@ class TestOffscreenRenderer:
         img = small_renderer.render(data, vmax=1.0)
         tinted = img[8, 16, :3]
         padding = img[24, 16, :3]
-        assert tinted[2] > tinted[0] >= 5, f"expected blue-grey floor tint, got {tinted}"
-        assert all(c <= 2 for c in padding), f"exact zeros should stay black, got {padding}"
+        assert tinted[2] > tinted[0] >= 5, (
+            f"expected blue-grey floor tint, got {tinted}"
+        )
+        assert all(c <= 2 for c in padding), (
+            f"exact zeros should stay black, got {padding}"
+        )
 
     def test_shimmer_flashes_changed_pixels(self, small_renderer):
         data = np.zeros(32 * 32, dtype=np.float32)
@@ -181,7 +189,9 @@ class TestOffscreenRenderer:
         unchanged = img[24, 16, :3]
         assert changed[1] > 150, f"changed pixels should flash green, got {changed}"
         assert changed[1] > changed[0], f"flash should be green-dominant, got {changed}"
-        assert all(c <= 2 for c in unchanged), f"unchanged pixels stay dark, got {unchanged}"
+        assert all(c <= 2 for c in unchanged), (
+            f"unchanged pixels stay dark, got {unchanged}"
+        )
 
     def test_shimmer_zero_disables_flash(self, small_renderer):
         data = np.zeros(32 * 32, dtype=np.float32)
@@ -224,7 +234,9 @@ class TestOffscreenRenderer:
         assert np.any(img[:, :, :3] > 20), "Image should have non-background pixels"
 
 
-def _make_lane_frame(cap: int, char_val: int = ord("A"), prob: float = 1.0) -> LaneFrame:
+def _make_lane_frame(
+    cap: int, char_val: int = ord("A"), prob: float = 1.0
+) -> LaneFrame:
     chars = np.full(cap, char_val, dtype=np.uint32)
     probs = np.full(cap, prob, dtype=np.float32)
     return LaneFrame(chars=chars, attrs_or_probs=probs, count=cap)
@@ -242,14 +254,14 @@ class TestModelLaneRendering:
         img = renderer.render(weights, model=frame)
         assert img.shape == (200, 96, 4)
         model_y = renderer.config.model_y
-        model_region = img[model_y:model_y + renderer.config.model_height, :, :3]
+        model_region = img[model_y : model_y + renderer.config.model_height, :, :3]
         assert model_region.max() > 5, "Model lane region should have visible content"
 
     def test_empty_model_is_dark(self, renderer):
         weights = np.zeros(96 * 200, dtype=np.float32)
         img = renderer.render(weights, model=None)
         model_y = renderer.config.model_y
-        region = img[model_y:model_y + renderer.config.model_height, :, :3]
+        region = img[model_y : model_y + renderer.config.model_height, :, :3]
         assert region.max() < 15, f"Empty model lane should be dark, got {region.max()}"
 
     def test_high_prob_brighter_than_low(self, renderer):
@@ -260,9 +272,19 @@ class TestModelLaneRendering:
         frame_lo = _make_lane_frame(cap, ord("W"), 0.01)
         img_lo = renderer.render(weights, model=frame_lo)
         model_y = renderer.config.model_y
-        hi_bright = img_hi[model_y:model_y + renderer.config.model_height, :, :3].astype(float).sum()
-        lo_bright = img_lo[model_y:model_y + renderer.config.model_height, :, :3].astype(float).sum()
-        assert hi_bright > lo_bright, "High probability should yield brighter model lane"
+        hi_bright = (
+            img_hi[model_y : model_y + renderer.config.model_height, :, :3]
+            .astype(float)
+            .sum()
+        )
+        lo_bright = (
+            img_lo[model_y : model_y + renderer.config.model_height, :, :3]
+            .astype(float)
+            .sum()
+        )
+        assert hi_bright > lo_bright, (
+            "High probability should yield brighter model lane"
+        )
 
     def test_model_cool_ramp(self, renderer):
         weights = np.zeros(96 * 200, dtype=np.float32)
@@ -270,7 +292,7 @@ class TestModelLaneRendering:
         frame = _make_lane_frame(cap, ord("W"), 1.0)
         img = renderer.render(weights, model=frame)
         model_y = renderer.config.model_y
-        region = img[model_y:model_y + renderer.config.model_height, :, :]
+        region = img[model_y : model_y + renderer.config.model_height, :, :]
         on_pixels = region[region[:, :, 0] > 50]
         if len(on_pixels) > 0:
             avg_b = on_pixels[:, 2].astype(float).mean()
@@ -290,15 +312,17 @@ class TestAudienceLaneRendering:
         img = renderer.render(weights, audience=frame)
         assert img.shape == (200, 96, 4)
         aud_y = renderer.config.audience_y
-        region = img[aud_y:aud_y + renderer.config.audience_height, :, :3]
+        region = img[aud_y : aud_y + renderer.config.audience_height, :, :3]
         assert region.max() > 5, "Audience lane region should have visible content"
 
     def test_empty_audience_is_dark(self, renderer):
         weights = np.zeros(96 * 200, dtype=np.float32)
         img = renderer.render(weights, audience=None)
         aud_y = renderer.config.audience_y
-        region = img[aud_y:aud_y + renderer.config.audience_height, :, :3]
-        assert region.max() <= 16, f"Empty audience lane should be dark, got {region.max()}"
+        region = img[aud_y : aud_y + renderer.config.audience_height, :, :3]
+        assert region.max() <= 16, (
+            f"Empty audience lane should be dark, got {region.max()}"
+        )
 
     def test_audience_warm_colour(self, renderer):
         weights = np.zeros(96 * 200, dtype=np.float32)
@@ -308,15 +332,18 @@ class TestAudienceLaneRendering:
         frame = LaneFrame(chars=chars, attrs_or_probs=committed_attrs, count=cap)
         img = renderer.render(weights, audience=frame)
         aud_y = renderer.config.audience_y
-        region = img[aud_y:aud_y + renderer.config.audience_height, :, :]
+        region = img[aud_y : aud_y + renderer.config.audience_height, :, :]
         on_pixels = region[region[:, :, 0] > 50]
         if len(on_pixels) > 0:
             avg_r = on_pixels[:, 0].astype(float).mean()
             avg_b = on_pixels[:, 2].astype(float).mean()
-            assert avg_r > avg_b, "Audience lane should be warmer (higher red than blue)"
+            assert avg_r > avg_b, (
+                "Audience lane should be warmer (higher red than blue)"
+            )
 
     def test_partial_attr_dims_chars(self, renderer):
         from brainscan.lanes import ATTR_PARTIAL
+
         weights = np.zeros(96 * 200, dtype=np.float32)
         cap = renderer.config.lane_capacity
         chars = np.full(cap, ord("W"), dtype=np.uint32)
@@ -327,23 +354,56 @@ class TestAudienceLaneRendering:
         frame_dim = LaneFrame(chars=chars, attrs_or_probs=partial, count=cap)
         img_dim = renderer.render(weights, audience=frame_dim)
         aud_y = renderer.config.audience_y
-        bright_committed = img_bright[aud_y:aud_y + renderer.config.audience_height, :, :3].astype(float).sum()
-        bright_partial = img_dim[aud_y:aud_y + renderer.config.audience_height, :, :3].astype(float).sum()
-        assert bright_committed > bright_partial, "Committed (cream) should be brighter than partial (dim grey)"
+        bright_committed = (
+            img_bright[aud_y : aud_y + renderer.config.audience_height, :, :3]
+            .astype(float)
+            .sum()
+        )
+        bright_partial = (
+            img_dim[aud_y : aud_y + renderer.config.audience_height, :, :3]
+            .astype(float)
+            .sum()
+        )
+        assert bright_committed > bright_partial, (
+            "Committed (cream) should be brighter than partial (dim grey)"
+        )
 
     def test_source_tag_attr_dimmer_than_committed(self, renderer):
         from brainscan.lanes import ATTR_SOURCE_TAG
+
         weights = np.zeros(96 * 200, dtype=np.float32)
         cap = renderer.config.lane_capacity
         chars = np.full(cap, ord("X"), dtype=np.uint32)
         committed = np.zeros(cap, dtype=np.uint32)
         source_tagged = np.full(cap, ATTR_SOURCE_TAG, dtype=np.uint32)
-        bright_c = renderer.render(
-            weights, audience=LaneFrame(chars=chars, attrs_or_probs=committed, count=cap)
-        )[renderer.config.audience_y:renderer.config.audience_y + renderer.config.audience_height, :, :3].astype(float).sum()
-        bright_s = renderer.render(
-            weights, audience=LaneFrame(chars=chars, attrs_or_probs=source_tagged, count=cap)
-        )[renderer.config.audience_y:renderer.config.audience_y + renderer.config.audience_height, :, :3].astype(float).sum()
+        bright_c = (
+            renderer.render(
+                weights,
+                audience=LaneFrame(chars=chars, attrs_or_probs=committed, count=cap),
+            )[
+                renderer.config.audience_y : renderer.config.audience_y
+                + renderer.config.audience_height,
+                :,
+                :3,
+            ]
+            .astype(float)
+            .sum()
+        )
+        bright_s = (
+            renderer.render(
+                weights,
+                audience=LaneFrame(
+                    chars=chars, attrs_or_probs=source_tagged, count=cap
+                ),
+            )[
+                renderer.config.audience_y : renderer.config.audience_y
+                + renderer.config.audience_height,
+                :,
+                :3,
+            ]
+            .astype(float)
+            .sum()
+        )
         assert bright_c > bright_s
 
 
@@ -351,7 +411,8 @@ class TestTwoBandRendering:
     @pytest.fixture
     def renderer(self):
         return OffscreenRenderer(
-            96, 300,
+            96,
+            300,
             audience_height=80,
             model_height=80,
         )
@@ -367,7 +428,7 @@ class TestTwoBandRendering:
     def test_weight_region_above_bands(self, renderer):
         weights = np.ones(96 * 300, dtype=np.float32)
         img = renderer.render(weights)
-        weight_region = img[:renderer.config.audience_y, :, :3]
+        weight_region = img[: renderer.config.audience_y, :, :3]
         assert weight_region.max() > 100, "Weight region should be visibly coloured"
 
     def test_bands_do_not_overlap(self, renderer):
@@ -383,8 +444,8 @@ class TestTwoBandRendering:
         img = renderer.render(weights, audience=aud, model=mod)
         aud_y = renderer.config.audience_y
         mod_y = renderer.config.model_y
-        aud_region = img[aud_y:aud_y + renderer.config.audience_height, :, :]
-        mod_region = img[mod_y:mod_y + renderer.config.model_height, :, :]
+        aud_region = img[aud_y : aud_y + renderer.config.audience_height, :, :]
+        mod_region = img[mod_y : mod_y + renderer.config.model_height, :, :]
         aud_on = aud_region[aud_region[:, :, 0] > 30]
         mod_on = mod_region[mod_region[:, :, 0] > 30]
         if len(aud_on) > 0 and len(mod_on) > 0:
@@ -412,7 +473,7 @@ class TestLaneScroll:
         frame = LaneFrame(chars=chars, attrs_or_probs=probs, count=0)
         img = renderer.render(weights, audience=frame)
         aud_y = renderer.config.audience_y
-        region = img[aud_y:aud_y + renderer.config.audience_height, :, :3]
+        region = img[aud_y : aud_y + renderer.config.audience_height, :, :3]
         assert region.max() <= 16, "Zero-count frame should render as dark background"
 
     def test_scroll_offset_shifts_glyph_left(self):
@@ -520,13 +581,20 @@ class TestLiveRenderer:
         device = get_device()
         weights = np.random.randn(32 * 32).astype(np.float32)
 
-        offscreen = OffscreenRenderer(32, 32, device=device, audience_height=0, model_height=0)
+        offscreen = OffscreenRenderer(
+            32, 32, device=device, audience_height=0, model_height=0
+        )
         img_offscreen = offscreen.render(weights)
 
         canvas = _make_offscreen_canvas(32, 32)
         live = LiveRenderer(
-            32, 32, device=device, fullscreen=False, canvas=canvas,
-            audience_height=0, model_height=0,
+            32,
+            32,
+            device=device,
+            fullscreen=False,
+            canvas=canvas,
+            audience_height=0,
+            model_height=0,
         )
         live.update(weights)
         canvas.force_draw()
@@ -541,8 +609,13 @@ class TestLiveRenderer:
         device = get_device()
         canvas = _make_offscreen_canvas(96, 200)
         live = LiveRenderer(
-            96, 200, device=device, fullscreen=False, canvas=canvas,
-            audience_height=0, model_height=80,
+            96,
+            200,
+            device=device,
+            fullscreen=False,
+            canvas=canvas,
+            audience_height=0,
+            model_height=80,
         )
         # Non-zero weights, so a dropped or stale weight buffer would show.
         weights = np.linspace(-1.0, 1.0, 96 * 200, dtype=np.float32)
@@ -568,7 +641,8 @@ class TestLiveRenderer:
         live.update_lanes(model=frame_b)
         assert live._flat_weights is not None
         np.testing.assert_array_equal(
-            live._flat_weights, weights,
+            live._flat_weights,
+            weights,
             err_msg="update_lanes must not touch the cached weight buffer",
         )
         canvas.force_draw()
@@ -576,7 +650,8 @@ class TestLiveRenderer:
 
         model_y = live.config.model_y
         np.testing.assert_array_equal(
-            img_a[:model_y], img_b[:model_y],
+            img_a[:model_y],
+            img_b[:model_y],
             err_msg="weight region must be unchanged when only lanes change",
         )
         assert not np.array_equal(img_a[model_y:], img_b[model_y:]), (
@@ -645,10 +720,12 @@ class TestDisplayScaling:
         display_w, display_h = 16, 16
 
         data = np.zeros(logical_w * logical_h, dtype=np.float32)
-        data[:logical_w * (logical_h // 2)] = 1.0
-        data[logical_w * (logical_h // 2):] = -1.0
+        data[: logical_w * (logical_h // 2)] = 1.0
+        data[logical_w * (logical_h // 2) :] = -1.0
 
-        offscreen = OffscreenRenderer(logical_w, logical_h, device=device, audience_height=0, model_height=0)
+        offscreen = OffscreenRenderer(
+            logical_w, logical_h, device=device, audience_height=0, model_height=0
+        )
         img_full = offscreen.render(data)
 
         canvas = _make_offscreen_canvas(display_w, display_h)
@@ -667,10 +744,10 @@ class TestDisplayScaling:
         img_scaled = canvas._last_image
 
         assert img_scaled is not None
-        top_half = img_scaled[:display_h // 2, :, 0].mean()
-        bottom_half = img_scaled[display_h // 2:, :, 0].mean()
-        top_full = img_full[:logical_h // 2, :, 0].mean()
-        bottom_full = img_full[logical_h // 2:, :, 0].mean()
+        top_half = img_scaled[: display_h // 2, :, 0].mean()
+        bottom_half = img_scaled[display_h // 2 :, :, 0].mean()
+        top_full = img_full[: logical_h // 2, :, 0].mean()
+        bottom_full = img_full[logical_h // 2 :, :, 0].mean()
         assert top_half > bottom_half, "Top half should be redder (positive weights)"
         assert top_full > bottom_full, "Sanity: full-res should show same pattern"
         live.close()
@@ -681,8 +758,13 @@ class TestDisplayScaling:
 
         canvas_a = _make_offscreen_canvas(32, 32)
         live_a = LiveRenderer(
-            32, 32, device=device, fullscreen=False, canvas=canvas_a,
-            audience_height=0, model_height=0,
+            32,
+            32,
+            device=device,
+            fullscreen=False,
+            canvas=canvas_a,
+            audience_height=0,
+            model_height=0,
         )
         live_a.update(weights)
         canvas_a.force_draw()
@@ -690,7 +772,8 @@ class TestDisplayScaling:
 
         canvas_b = _make_offscreen_canvas(32, 32)
         live_b = LiveRenderer(
-            32, 32,
+            32,
+            32,
             device=device,
             fullscreen=False,
             canvas=canvas_b,
@@ -766,7 +849,9 @@ class TestOverlays:
         img = r.render(weights)
         # Diverging colormap with all 1.0 weights -> reddish midpoint
         pixel = img[32, 48, :3]
-        assert pixel[0] > pixel[2], f"weight rendering should still produce red, got {pixel}"
+        assert pixel[0] > pixel[2], (
+            f"weight rendering should still produce red, got {pixel}"
+        )
 
     def test_overlay_only_replaces_zero_padded_pixels(self):
         # An overlay placed inside a non-zero weight region must not occlude;
@@ -788,4 +873,6 @@ class TestOverlays:
         weight_region = img[:, :, :3]
         # Most pixels still warm (red > blue)
         red_dom = (weight_region[:, :, 0] > weight_region[:, :, 2]).mean()
-        assert red_dom > 0.85, f"overlays should not dominate weight region, red-dominant fraction {red_dom}"
+        assert red_dom > 0.85, (
+            f"overlays should not dominate weight region, red-dominant fraction {red_dom}"
+        )

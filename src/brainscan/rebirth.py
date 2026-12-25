@@ -74,9 +74,7 @@ def step_rebirth_phase(
     return state, 1.0, False  # unreachable
 
 
-def rotate_audience_log(
-    source: Path, target_dir: Path, date: dt.date
-) -> Path | None:
+def rotate_audience_log(source: Path, target_dir: Path, date: dt.date) -> Path | None:
     if not source.exists():
         return None
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -117,8 +115,13 @@ def _load_recent_audience(audience_dir: Path, persist_count: int) -> bytes:
 
 
 _DOW_MAP: dict[str, int] = {
-    "MON": 0, "TUE": 1, "WED": 2, "THU": 3,
-    "FRI": 4, "SAT": 5, "SUN": 6,
+    "MON": 0,
+    "TUE": 1,
+    "WED": 2,
+    "THU": 3,
+    "FRI": 4,
+    "SAT": 5,
+    "SUN": 6,
 }
 
 
@@ -173,9 +176,7 @@ class RebirthScheduler:
         iso = now.isocalendar()
         monday = dt.date.fromisocalendar(iso.year, iso.week, 1)
         target_date = monday + dt.timedelta(days=self._target_dow)
-        return dt.datetime.combine(
-            target_date, dt.time(self._hour, self._minute)
-        )
+        return dt.datetime.combine(target_date, dt.time(self._hour, self._minute))
 
     def due(self, now: dt.datetime) -> bool:
         if self.at_dow_hh_mm is None:

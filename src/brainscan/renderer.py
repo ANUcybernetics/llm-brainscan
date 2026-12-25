@@ -314,28 +314,30 @@ COLORMAP_THERMAL = 1
 # owns the atlas geometry; LANE_SCALE is their ratio to the 8x16 chrome glyph.
 LANE_SCALE = 4
 
-_UNIFORM_DTYPE = np.dtype([
-    ("width", np.uint32),
-    ("height", np.uint32),
-    ("param_count", np.uint32),
-    ("colormap", np.uint32),
-    ("audience_y", np.uint32),
-    ("audience_height", np.uint32),
-    ("audience_count", np.uint32),
-    ("audience_offset_px", np.uint32),
-    ("model_y", np.uint32),
-    ("model_height", np.uint32),
-    ("model_count", np.uint32),
-    ("model_offset_px", np.uint32),
-    ("vmax", np.float32),
-    ("model_caret_col", np.uint32),
-    ("audience_pulse", np.float32),
-    ("audience_edge_pulse", np.float32),
-    ("global_brightness", np.float32),
-    ("overlay_run_count", np.uint32),
-    ("stretch_k", np.float32),
-    ("shimmer", np.float32),
-])
+_UNIFORM_DTYPE = np.dtype(
+    [
+        ("width", np.uint32),
+        ("height", np.uint32),
+        ("param_count", np.uint32),
+        ("colormap", np.uint32),
+        ("audience_y", np.uint32),
+        ("audience_height", np.uint32),
+        ("audience_count", np.uint32),
+        ("audience_offset_px", np.uint32),
+        ("model_y", np.uint32),
+        ("model_height", np.uint32),
+        ("model_count", np.uint32),
+        ("model_offset_px", np.uint32),
+        ("vmax", np.float32),
+        ("model_caret_col", np.uint32),
+        ("audience_pulse", np.float32),
+        ("audience_edge_pulse", np.float32),
+        ("global_brightness", np.float32),
+        ("overlay_run_count", np.uint32),
+        ("stretch_k", np.float32),
+        ("shimmer", np.float32),
+    ]
+)
 
 
 def _pick_surface_format(context: WgpuContext, device: wgpu.GPUDevice) -> str:
@@ -486,7 +488,7 @@ def create_render_pipeline(
     )
 
     OVERLAY_CHARS_CAP = 1024  # ample for ~50 overlays of short text
-    OVERLAY_RUNS_CAP = 256    # at most ~50 runs in production
+    OVERLAY_RUNS_CAP = 256  # at most ~50 runs in production
     overlay_chars_buffer = device.create_buffer(
         size=OVERLAY_CHARS_CAP * 4,
         usage=wgpu.BufferUsage.STORAGE | wgpu.BufferUsage.COPY_DST,
@@ -574,9 +576,7 @@ def create_render_pipeline(
     )
 
 
-def upload_overlays(
-    res: RenderResources, overlays: list[TextOverlay]
-) -> None:
+def upload_overlays(res: RenderResources, overlays: list[TextOverlay]) -> None:
     """Pack overlays and upload to the static GPU buffers.
 
     Stores ``overlay_run_count`` in ``res.uniform_data`` so the next ``draw()``
@@ -595,7 +595,8 @@ def upload_overlays(
     )
     runs_arr = (
         np.array(runs, dtype=np.uint32).reshape(-1, 4)
-        if runs else np.zeros((1, 4), dtype=np.uint32)
+        if runs
+        else np.zeros((1, 4), dtype=np.uint32)
     )
 
     res.device.queue.write_buffer(res.overlay_chars_buffer, 0, chars_arr.tobytes())
@@ -682,8 +683,7 @@ def draw(
     audience_edge_pulse_val = np.float32(0.0)
     if model is not None:
         model_caret_col_val = (
-            np.uint32(0xFFFFFFFF) if model.caret_col < 0
-            else np.uint32(model.caret_col)
+            np.uint32(0xFFFFFFFF) if model.caret_col < 0 else np.uint32(model.caret_col)
         )
     if audience is not None:
         audience_pulse_val = np.float32(audience.pulse)
@@ -702,9 +702,7 @@ def draw(
     res.uniform_data["global_brightness"] = np.float32(global_brightness)
     res.uniform_data["stretch_k"] = np.float32(stretch_k)
     res.uniform_data["shimmer"] = np.float32(shimmer)
-    device.queue.write_buffer(
-        res.uniform_buffer, 0, res.uniform_data.tobytes()
-    )
+    device.queue.write_buffer(res.uniform_buffer, 0, res.uniform_data.tobytes())
 
     if upload_weights:
         device.queue.write_buffer(
@@ -778,9 +776,16 @@ class OffscreenRenderer:
         """Render weight data and return RGBA image as numpy array."""
         target_view = self._target_texture.create_view()
         draw(
-            self._res, target_view, flat_weights, audience, model,
-            global_brightness, stretch_k, vmax=vmax,
-            flat_deltas=deltas, shimmer=shimmer,
+            self._res,
+            target_view,
+            flat_weights,
+            audience,
+            model,
+            global_brightness,
+            stretch_k,
+            vmax=vmax,
+            flat_deltas=deltas,
+            shimmer=shimmer,
         )
 
         data = self.device.queue.read_texture(
@@ -788,9 +793,7 @@ class OffscreenRenderer:
             {"bytes_per_row": self.width * 4},
             (self.width, self.height, 1),
         )
-        return np.frombuffer(data, dtype=np.uint8).reshape(
-            self.height, self.width, 4
-        )
+        return np.frombuffer(data, dtype=np.uint8).reshape(self.height, self.width, 4)
 
     def set_overlays(self, overlays: list[TextOverlay]) -> None:
         upload_overlays(self._res, overlays)
@@ -854,9 +857,7 @@ class LiveRenderer:
         self.config = RenderConfig(
             width, height, colormap, audience_height, model_height
         )
-        self._res = create_render_pipeline(
-            self.config, self.device, surface_format
-        )
+        self._res = create_render_pipeline(self.config, self.device, surface_format)
 
         self._lock = threading.Lock()
         self._flat_weights: np.ndarray | None = None
@@ -954,10 +955,17 @@ class LiveRenderer:
         # the runtime value is always a wgpu.GPUTexture.
         texture = cast("wgpu.GPUTexture", self._context.get_current_texture())
         draw(
-            self._res, texture.create_view(), weights, audience, model,
-            global_brightness, stretch_k, vmax=vmax,
+            self._res,
+            texture.create_view(),
+            weights,
+            audience,
+            model,
+            global_brightness,
+            stretch_k,
+            vmax=vmax,
             upload_weights=upload_weights,
-            flat_deltas=deltas, shimmer=shimmer,
+            flat_deltas=deltas,
+            shimmer=shimmer,
         )
 
     def _go_fullscreen(self) -> None:
@@ -987,10 +995,15 @@ class LiveRenderer:
 
                 subprocess.run(
                     [
-                        "wmctrl", "-i", "-r", f"0x{xid:08x}",
-                        "-b", "add,fullscreen",
+                        "wmctrl",
+                        "-i",
+                        "-r",
+                        f"0x{xid:08x}",
+                        "-b",
+                        "add,fullscreen",
                     ],
-                    check=False, timeout=2,
+                    check=False,
+                    timeout=2,
                 )
 
     def run(self) -> None:

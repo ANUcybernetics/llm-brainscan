@@ -157,9 +157,7 @@ class TestRebirth:
             persist_count=0,
             seed=99,
         )
-        for p_a, p_b in zip(
-            m_a.parameters(), m_b.parameters(), strict=True
-        ):
+        for p_a, p_b in zip(m_a.parameters(), m_b.parameters(), strict=True):
             assert torch.equal(p_a, p_b)
 
 
@@ -208,21 +206,25 @@ class TestRebirthScheduler:
 
     def test_invalid_dow_raises(self):
         import pytest
+
         with pytest.raises(ValueError):
             RebirthScheduler(at_dow_hh_mm="XYZ 02:00")
 
     def test_missing_dow_raises(self):
         import pytest
+
         with pytest.raises(ValueError):
             RebirthScheduler(at_dow_hh_mm="02:00")
 
     def test_invalid_time_raises(self):
         import pytest
+
         with pytest.raises(ValueError):
             RebirthScheduler(at_dow_hh_mm="MON 25:00")
 
     def test_garbage_raises(self):
         import pytest
+
         with pytest.raises(ValueError):
             RebirthScheduler(at_dow_hh_mm="boom")
 
@@ -230,16 +232,12 @@ class TestRebirthScheduler:
 class TestRebirthSchedulerPersistence:
     def test_state_path_persists_last_fired_iso_week(self, tmp_path):
         state_path = tmp_path / "rebirth.last"
-        sched_a = RebirthScheduler(
-            at_dow_hh_mm="MON 02:00", state_path=state_path
-        )
+        sched_a = RebirthScheduler(at_dow_hh_mm="MON 02:00", state_path=state_path)
         first = dt.datetime(2026, 4, 27, 2, 0, 0)  # W18
         assert sched_a.due(first)
         sched_a.mark_fired(first)
         # new process: same state path, same iso-week -> not due
-        sched_b = RebirthScheduler(
-            at_dow_hh_mm="MON 02:00", state_path=state_path
-        )
+        sched_b = RebirthScheduler(at_dow_hh_mm="MON 02:00", state_path=state_path)
         assert not sched_b.due(dt.datetime(2026, 4, 30, 12, 0, 0))
         # next iso-week -> due again
         assert sched_b.due(dt.datetime(2026, 5, 4, 2, 0, 0))
@@ -250,18 +248,14 @@ class TestRebirthSchedulerPersistence:
 
     def test_state_path_written_on_mark_fired(self, tmp_path):
         state_path = tmp_path / "rebirth.last"
-        sched = RebirthScheduler(
-            at_dow_hh_mm="MON 02:00", state_path=state_path
-        )
+        sched = RebirthScheduler(at_dow_hh_mm="MON 02:00", state_path=state_path)
         sched.mark_fired(dt.datetime(2026, 4, 27, 2, 0, 0))
         assert state_path.read_text().strip() == "2026-W18"
 
     def test_corrupt_state_file_ignored(self, tmp_path):
         state_path = tmp_path / "rebirth.last"
         state_path.write_text("not-a-week")
-        sched = RebirthScheduler(
-            at_dow_hh_mm="MON 02:00", state_path=state_path
-        )
+        sched = RebirthScheduler(at_dow_hh_mm="MON 02:00", state_path=state_path)
         # should not raise and should treat as never-fired
         assert sched.due(dt.datetime(2026, 4, 27, 2, 0, 0))
 

@@ -70,8 +70,10 @@ class TestTranscribe:
         assert result == ""
 
     def test_multiple_segments_joined(self):
-        seg1 = MagicMock(); seg1.text = " hello "
-        seg2 = MagicMock(); seg2.text = " world "
+        seg1 = MagicMock()
+        seg1.text = " hello "
+        seg2 = MagicMock()
+        seg2.text = " world "
         mock_model = MagicMock()
         mock_model.transcribe.return_value = ([seg1, seg2], None)
 
@@ -81,8 +83,10 @@ class TestTranscribe:
     def test_whitespace_only_segments_return_empty(self):
         # Whisper returns empty segments for silence; joined with " " they
         # form a truthy run of spaces unless the result is stripped.
-        seg1 = MagicMock(); seg1.text = " "
-        seg2 = MagicMock(); seg2.text = "  "
+        seg1 = MagicMock()
+        seg1.text = " "
+        seg2 = MagicMock()
+        seg2.text = "  "
         mock_model = MagicMock()
         mock_model.transcribe.return_value = ([seg1, seg2], None)
         result = transcribe(mock_model, np.zeros(3200, dtype=np.float32))
@@ -141,8 +145,10 @@ class TestDoTranscribe:
     def test_whitespace_transcription_not_queued(self, listener):
         # Silence transcribes to empty/whitespace segments; nothing should
         # reach the text queue (no spurious "> mic > " tag downstream).
-        seg1 = MagicMock(); seg1.text = " "
-        seg2 = MagicMock(); seg2.text = "  "
+        seg1 = MagicMock()
+        seg1.text = " "
+        seg2 = MagicMock()
+        seg2.text = "  "
         mock_model = MagicMock()
         mock_model.transcribe.return_value = ([seg1, seg2], None)
         listener._model = mock_model
@@ -157,8 +163,10 @@ class TestStartStop:
         def blocking() -> None:
             gate.wait(timeout=5.0)
 
-        with patch.object(listener, "_run_audio", side_effect=blocking), \
-             patch.object(listener, "_run_processor", side_effect=blocking):
+        with (
+            patch.object(listener, "_run_audio", side_effect=blocking),
+            patch.object(listener, "_run_processor", side_effect=blocking),
+        ):
             listener.start()
             assert listener._audio_thread is not None
             assert listener._processor_thread is not None
@@ -175,8 +183,10 @@ class TestStartStop:
         def blocking() -> None:
             gate.wait(timeout=5.0)
 
-        with patch.object(listener, "_run_audio", side_effect=blocking), \
-             patch.object(listener, "_run_processor", side_effect=blocking):
+        with (
+            patch.object(listener, "_run_audio", side_effect=blocking),
+            patch.object(listener, "_run_processor", side_effect=blocking),
+        ):
             listener.start()
             audio_t = listener._audio_thread
             proc_t = listener._processor_thread
@@ -193,7 +203,9 @@ class TestStartStop:
 class TestRunAudio:
     """Verify the audio thread reads the configured chunk size and pushes to the queue."""
 
-    def _drive_audio(self, listener: SpeechListener, chunks: list[np.ndarray]) -> MagicMock:
+    def _drive_audio(
+        self, listener: SpeechListener, chunks: list[np.ndarray]
+    ) -> MagicMock:
         counter = [0]
 
         def mock_read(n):

@@ -110,9 +110,7 @@ class Conversation:
         if self.state != ConversationState.LISTENING:
             return
         if listener.partial is not None:
-            self.audience.replace_tail(
-                listener.partial, prob=1.0, attrs=ATTR_PARTIAL
-            )
+            self.audience.replace_tail(listener.partial, prob=1.0, attrs=ATTR_PARTIAL)
 
     def _maybe_enter_responding(self, now: float, listener: ListenerSnapshot) -> None:
         if not listener.committed:
@@ -163,9 +161,7 @@ class Conversation:
                 self._response_text.append(tok)
                 self._response_remaining -= 1
                 if self._response_remaining <= 0:
-                    text = bytes(self._response_text).decode(
-                        "utf-8", errors="replace"
-                    )
+                    text = bytes(self._response_text).decode("utf-8", errors="replace")
                     if self.tts_enabled and text.strip():
                         events.speak_events.append(SpeakEvent(text=text))
                     self.state = ConversationState.MUSE

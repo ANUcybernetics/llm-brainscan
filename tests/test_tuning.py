@@ -1,4 +1,5 @@
 """Smoke test that tuning constants exist and are sane."""
+
 from brainscan import tuning
 
 

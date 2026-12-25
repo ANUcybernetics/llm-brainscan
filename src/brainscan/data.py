@@ -104,12 +104,8 @@ def _append_rows(
     for i in ix:
         i_int = int(i)
         rows_x.append(
-            torch.from_numpy(
-                arr[i_int : i_int + sequence_len].astype(np.int64)
-            )
+            torch.from_numpy(arr[i_int : i_int + sequence_len].astype(np.int64))
         )
         rows_y.append(
-            torch.from_numpy(
-                arr[i_int + 1 : i_int + 1 + sequence_len].astype(np.int64)
-            )
+            torch.from_numpy(arr[i_int + 1 : i_int + 1 + sequence_len].astype(np.int64))
         )

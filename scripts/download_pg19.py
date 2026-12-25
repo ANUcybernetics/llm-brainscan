@@ -59,8 +59,7 @@ def main() -> None:
                 elapsed = time.time() - t0
                 rate = n_bytes / elapsed / 1e6
                 print(
-                    f"  {n_books:,} books | {n_bytes / 1e9:.2f} GB"
-                    f" | {rate:.1f} MB/s",
+                    f"  {n_books:,} books | {n_bytes / 1e9:.2f} GB | {rate:.1f} MB/s",
                     flush=True,
                 )
 

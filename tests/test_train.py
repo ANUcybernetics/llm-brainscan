@@ -64,9 +64,7 @@ class TestTrainingLoop:
 
 class TestConversationFrameWiring:
     def _make_renderer(self):
-        return OffscreenRenderer(
-            64, 144, audience_height=48, model_height=48
-        )
+        return OffscreenRenderer(64, 144, audience_height=48, model_height=48)
 
     def test_render_with_lane_frames(self, small_model):
         weights = capture_weights(small_model)
@@ -89,7 +87,9 @@ class TestConversationFrameWiring:
 
         img = renderer.render(
             buf,
-            audience=LaneFrame(chars=a_chars, attrs_or_probs=a_attrs, count=a_buf.count),
+            audience=LaneFrame(
+                chars=a_chars, attrs_or_probs=a_attrs, count=a_buf.count
+            ),
             model=LaneFrame(chars=m_chars, attrs_or_probs=m_probs, count=m_buf.count),
         )
         assert img.shape == (144, 64, 4)
@@ -136,9 +136,7 @@ def test_daily_seed_is_reproducible():
 
     def daily_seed(date: dt.date, base: int) -> int:
         return int.from_bytes(
-            hashlib.sha256(
-                f"{date.isoformat()}-{base}".encode()
-            ).digest()[:4],
+            hashlib.sha256(f"{date.isoformat()}-{base}".encode()).digest()[:4],
             "big",
         )
 
@@ -162,17 +160,27 @@ def test_train_main_smoke(tmp_path, monkeypatch):
     args = [
         "train",
         "--no-mic",
-        "--steps", "5",
-        "--snapshot-every", "1",
-        "--n-layer", "1",
-        "--n-head", "1",
-        "--n-embd", "16",
-        "--sequence-len", "16",
-        "--batch-size", "2",
-        "--gen-tokens", "4",
+        "--steps",
+        "5",
+        "--snapshot-every",
+        "1",
+        "--n-layer",
+        "1",
+        "--n-head",
+        "1",
+        "--n-embd",
+        "16",
+        "--sequence-len",
+        "16",
+        "--batch-size",
+        "2",
+        "--gen-tokens",
+        "4",
         "--save-images",
-        "--output-dir", str(tmp_path),
-        "--data", str(tmp_path / "tiny.txt"),
+        "--output-dir",
+        str(tmp_path),
+        "--data",
+        str(tmp_path / "tiny.txt"),
     ]
     (tmp_path / "tiny.txt").write_bytes(b"abcdefghij" * 200)
 
@@ -180,8 +188,6 @@ def test_train_main_smoke(tmp_path, monkeypatch):
     train_mod.main()
     frames = sorted((tmp_path / "frames").glob("*.png"))
     assert len(frames) >= 1
-
-
 
 
 class TestBuildDeltaBuffer:

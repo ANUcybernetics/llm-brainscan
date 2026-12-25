@@ -94,7 +94,9 @@ class TestRespondingTransition:
         )
         assert c.state == ConversationState.RESPONDING
         # response generation seeded with the committed text — so a response token was produced
-        assert ev.token_count >= 0  # responding rate is fast; at the same instant the seed loads
+        assert (
+            ev.token_count >= 0
+        )  # responding rate is fast; at the same instant the seed loads
 
     def test_committed_body_is_full_brightness(self):
         c = Conversation()
@@ -284,6 +286,8 @@ class TestAudienceDrift:
         )
         chars, _, _ = c.audience.snapshot()
         text = bytes(chars.tolist()[: c.audience.count]).decode("ascii")
-        assert text.endswith("again"), f"partial should land at right edge, got {text!r}"
+        assert text.endswith("again"), (
+            f"partial should land at right edge, got {text!r}"
+        )
         # the lane is padded out to the right-edge slot plus the partial
         assert c.audience.count >= c.audience.capacity - 1

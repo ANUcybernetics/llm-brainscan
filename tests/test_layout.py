@@ -133,7 +133,9 @@ class TestComputeLayout:
             assert rect.x >= 0
             assert rect.y >= 0
             assert rect.x + rect.w <= WIDTH, f"{rect.name} exceeds width"
-            assert rect.y + rect.h <= LAYOUT_HEIGHT, f"{rect.name} exceeds layout height"
+            assert rect.y + rect.h <= LAYOUT_HEIGHT, (
+                f"{rect.name} exceeds layout height"
+            )
 
     def test_rect_area_covers_params(self, default_layout):
         for rect in default_layout.values():
@@ -215,8 +217,11 @@ class TestGutterKnobs:
         layout = compute_layout(
             self._params(),
             sections=self._two_group_section(),
-            width=20, height=200,
-            section_gutter=0, group_gutter=0, item_gutter=7,
+            width=20,
+            height=200,
+            section_gutter=0,
+            group_gutter=0,
+            item_gutter=7,
         )
         a, b = layout["a"], layout["b"]
         assert b.y - (a.y + a.h) == 7
@@ -225,8 +230,11 @@ class TestGutterKnobs:
         layout = compute_layout(
             self._params(),
             sections=self._two_group_section(),
-            width=20, height=200,
-            section_gutter=0, group_gutter=11, item_gutter=2,
+            width=20,
+            height=200,
+            section_gutter=0,
+            group_gutter=11,
+            item_gutter=2,
         )
         b = layout["b"]
         c = layout["c"]
@@ -239,8 +247,13 @@ class TestGutterKnobs:
             Section("R", groups=[Group("", [Item("b", None)])]),
         ]
         layout = compute_layout(
-            params, sections=sections, width=200, height=20,
-            section_gutter=13, group_gutter=0, item_gutter=0,
+            params,
+            sections=sections,
+            width=200,
+            height=20,
+            section_gutter=13,
+            group_gutter=0,
+            item_gutter=0,
         )
         a = layout["a"]
         b = layout["b"]
@@ -252,17 +265,26 @@ class TestGutterKnobs:
             Section(
                 "S",
                 groups=[
-                    Group("g", [
-                        Item("a", None),
-                        Item("b", "lab"),
-                        Item("c", None),
-                    ])
+                    Group(
+                        "g",
+                        [
+                            Item("a", None),
+                            Item("b", "lab"),
+                            Item("c", None),
+                        ],
+                    )
                 ],
             )
         ]
         layout = compute_layout(
-            params, sections=sections, width=20, height=200,
-            section_gutter=0, group_gutter=0, item_gutter=3, label_gap_px=17,
+            params,
+            sections=sections,
+            width=20,
+            height=200,
+            section_gutter=0,
+            group_gutter=0,
+            item_gutter=3,
+            label_gap_px=17,
         )
         # b is labelled --- its leading gap is label_gap_px
         assert layout["b"].y - (layout["a"].y + layout["a"].h) == 17
@@ -283,8 +305,14 @@ class TestGutterKnobs:
             )
         ]
         layout = compute_layout(
-            params, sections=sections, width=20, height=200,
-            section_gutter=0, group_gutter=5, item_gutter=2, label_gap_px=17,
+            params,
+            sections=sections,
+            width=20,
+            height=200,
+            section_gutter=0,
+            group_gutter=5,
+            item_gutter=2,
+            label_gap_px=17,
         )
         assert layout["a"].y == 0
         assert layout["b"].y - (layout["a"].y + layout["a"].h) == 5
@@ -295,9 +323,15 @@ class TestGutterKnobs:
             Section("S", groups=[Group("", [Item("a", None), Item("b", None)])])
         ]
         layout = compute_layout(
-            params, sections=sections, width=20, height=200,
-            section_gutter=0, group_gutter=0, item_gutter=0,
-            label_gap_px=0, section_label_height=24,
+            params,
+            sections=sections,
+            width=20,
+            height=200,
+            section_gutter=0,
+            group_gutter=0,
+            item_gutter=0,
+            label_gap_px=0,
+            section_label_height=24,
         )
         assert layout["a"].y == 24
         assert layout["b"].y == layout["a"].y + layout["a"].h
@@ -308,9 +342,15 @@ class TestGutterKnobs:
         params = {"a": 4}
         sections = [Section("S", groups=[Group("", [Item("a", None)])])]
         layout = compute_layout(
-            params, sections=sections, width=200, height=200,
-            section_gutter=0, group_gutter=0, item_gutter=0,
-            label_gap_px=0, section_label_height=0,
+            params,
+            sections=sections,
+            width=200,
+            height=200,
+            section_gutter=0,
+            group_gutter=0,
+            item_gutter=0,
+            label_gap_px=0,
+            section_label_height=0,
             min_section_width=80,
         )
         assert layout["a"].w == 80
@@ -321,9 +361,15 @@ class TestGutterKnobs:
         params = {"a": 1000}
         sections = [Section("S", groups=[Group("", [Item("a", None)])])]
         layout = compute_layout(
-            params, sections=sections, width=200, height=10,
-            section_gutter=0, group_gutter=0, item_gutter=0,
-            label_gap_px=0, section_label_height=0,
+            params,
+            sections=sections,
+            width=200,
+            height=10,
+            section_gutter=0,
+            group_gutter=0,
+            item_gutter=0,
+            label_gap_px=0,
+            section_label_height=0,
             min_section_width=20,
         )
         assert layout["a"].w >= 100  # 1000 / 10 = 100, well above 20
@@ -357,14 +403,18 @@ class TestCustomLayout:
 
     def test_single_section(self):
         params = {"a": 50, "b": 50}
-        sections = [Section("all", groups=[Group("", [Item("a", None), Item("b", None)])])]
+        sections = [
+            Section("all", groups=[Group("", [Item("a", None), Item("b", None)])])
+        ]
         layout = compute_layout(params, sections=sections, width=20, height=20)
         assert layout["a"].x == layout["b"].x
         assert layout["a"].y < layout["b"].y
 
     def test_missing_params_skipped(self):
         params = {"a": 100}
-        sections = [Section("s", groups=[Group("", [Item("a", None), Item("missing", None)])])]
+        sections = [
+            Section("s", groups=[Group("", [Item("a", None), Item("missing", None)])])
+        ]
         layout = compute_layout(params, sections=sections, width=50, height=50)
         assert "a" in layout
         assert "missing" not in layout
@@ -396,17 +446,25 @@ class TestPlaceWeightsOnCanvas:
         params = {"a": 4}
         sections = [Section("S", groups=[Group("", [Item("a", None)])])]
         layout = compute_layout(
-            params, sections=sections, width=10, height=10,
-            section_gutter=0, group_gutter=0, item_gutter=0,
-            label_gap_px=0, section_label_height=0,
+            params,
+            sections=sections,
+            width=10,
+            height=10,
+            section_gutter=0,
+            group_gutter=0,
+            item_gutter=0,
+            label_gap_px=0,
+            section_label_height=0,
         )
         weights = {"a": np.array([1.0, 2.0, 3.0, 4.0], dtype=np.float32)}
-        canvas = place_weights_on_canvas(weights, layout, width=10, height=10, normalize_per_rect=False)
+        canvas = place_weights_on_canvas(
+            weights, layout, width=10, height=10, normalize_per_rect=False
+        )
         # rect for "a" starts at (0, 0); width is what compute_layout decided.
         rect = layout["a"]
         # The rect.count cells (in row-major) inside the rect hold the values;
         # the rest of the rect is zero-padded; pixels outside the rect are zero.
-        block = canvas[rect.y:rect.y + rect.h, rect.x:rect.x + rect.w].ravel()
+        block = canvas[rect.y : rect.y + rect.h, rect.x : rect.x + rect.w].ravel()
         np.testing.assert_array_equal(block[:4], [1.0, 2.0, 3.0, 4.0])
         if block.size > 4:
             np.testing.assert_array_equal(block[4:], 0.0)
@@ -420,15 +478,23 @@ class TestPlaceWeightsOnCanvas:
             Section("R", groups=[Group("", [Item("b", None)])]),
         ]
         layout = compute_layout(
-            params, sections=sections, width=20, height=4,
-            section_gutter=3, group_gutter=0, item_gutter=0,
-            label_gap_px=0, section_label_height=0,
+            params,
+            sections=sections,
+            width=20,
+            height=4,
+            section_gutter=3,
+            group_gutter=0,
+            item_gutter=0,
+            label_gap_px=0,
+            section_label_height=0,
         )
         weights = {
             "a": np.full(4, 7.0, dtype=np.float32),
             "b": np.full(4, 9.0, dtype=np.float32),
         }
-        canvas = place_weights_on_canvas(weights, layout, width=20, height=4, normalize_per_rect=False)
+        canvas = place_weights_on_canvas(
+            weights, layout, width=20, height=4, normalize_per_rect=False
+        )
         a, b = layout["a"], layout["b"]
         # Pixels strictly between a.x+a.w and b.x are gutter and must be zero.
         for x in range(a.x + a.w, b.x):
@@ -436,7 +502,9 @@ class TestPlaceWeightsOnCanvas:
 
     def test_canvas_shape_and_dtype(self):
         layout: dict = {}
-        canvas = place_weights_on_canvas({}, layout, width=8, height=4, normalize_per_rect=False)
+        canvas = place_weights_on_canvas(
+            {}, layout, width=8, height=4, normalize_per_rect=False
+        )
         assert canvas.shape == (4, 8)
         assert canvas.dtype == np.float32
 
@@ -445,7 +513,9 @@ class TestPlaceWeightsOnCanvas:
         sections = [Section("S", groups=[Group("", [Item("a", None)])])]
         layout = compute_layout(params, sections=sections, width=10, height=10)
         # weights dict missing "a" --- should not raise, canvas all zero
-        canvas = place_weights_on_canvas({}, layout, width=10, height=10, normalize_per_rect=False)
+        canvas = place_weights_on_canvas(
+            {}, layout, width=10, height=10, normalize_per_rect=False
+        )
         assert (canvas == 0.0).all()
 
     def test_normalize_per_rect_scales_each_rect_independently(self):
@@ -454,9 +524,15 @@ class TestPlaceWeightsOnCanvas:
             Section("S", groups=[Group("", [Item("a", None), Item("b", None)])])
         ]
         layout = compute_layout(
-            params, sections=sections, width=10, height=20,
-            section_gutter=0, group_gutter=0, item_gutter=0,
-            label_gap_px=0, section_label_height=0,
+            params,
+            sections=sections,
+            width=10,
+            height=20,
+            section_gutter=0,
+            group_gutter=0,
+            item_gutter=0,
+            label_gap_px=0,
+            section_label_height=0,
         )
         # Two rects with different scales: a peaks at 0.5, b peaks at 4.0
         weights = {
@@ -464,16 +540,28 @@ class TestPlaceWeightsOnCanvas:
             "b": np.array([1.0, -2.0, 4.0, -1.5], dtype=np.float32),
         }
         canvas = place_weights_on_canvas(
-            weights, layout, width=10, height=20, normalize_per_rect=True,
+            weights,
+            layout,
+            width=10,
+            height=20,
+            normalize_per_rect=True,
         )
         a_rect = layout["a"]
         b_rect = layout["b"]
-        a_block = canvas[a_rect.y:a_rect.y + a_rect.h, a_rect.x:a_rect.x + a_rect.w].ravel()
-        b_block = canvas[b_rect.y:b_rect.y + b_rect.h, b_rect.x:b_rect.x + b_rect.w].ravel()
+        a_block = canvas[
+            a_rect.y : a_rect.y + a_rect.h, a_rect.x : a_rect.x + a_rect.w
+        ].ravel()
+        b_block = canvas[
+            b_rect.y : b_rect.y + b_rect.h, b_rect.x : b_rect.x + b_rect.w
+        ].ravel()
         # Each rect divides by its own WEIGHT_VMAX_PERCENTILE of |values|,
         # so the rects scale independently of each other.
-        a_scale = np.quantile(np.abs(weights["a"]), tuning.WEIGHT_VMAX_PERCENTILE / 100.0)
-        b_scale = np.quantile(np.abs(weights["b"]), tuning.WEIGHT_VMAX_PERCENTILE / 100.0)
+        a_scale = np.quantile(
+            np.abs(weights["a"]), tuning.WEIGHT_VMAX_PERCENTILE / 100.0
+        )
+        b_scale = np.quantile(
+            np.abs(weights["b"]), tuning.WEIGHT_VMAX_PERCENTILE / 100.0
+        )
         np.testing.assert_allclose(a_block[:4], weights["a"] / a_scale, rtol=1e-6)
         np.testing.assert_allclose(b_block[:4], weights["b"] / b_scale, rtol=1e-6)
 
@@ -483,20 +571,34 @@ class TestPlaceWeightsOnCanvas:
         params = {"a": 1000}
         sections = [Section("S", groups=[Group("", [Item("a", None)])])]
         layout = compute_layout(
-            params, sections=sections, width=50, height=30,
-            section_gutter=0, group_gutter=0, item_gutter=0,
-            label_gap_px=0, section_label_height=0,
+            params,
+            sections=sections,
+            width=50,
+            height=30,
+            section_gutter=0,
+            group_gutter=0,
+            item_gutter=0,
+            label_gap_px=0,
+            section_label_height=0,
         )
         values = np.full(1000, 0.5, dtype=np.float32)
         values[0] = 100.0  # outlier
         canvas = place_weights_on_canvas(
-            {"a": values}, layout, width=50, height=30, normalize_per_rect=True,
+            {"a": values},
+            layout,
+            width=50,
+            height=30,
+            normalize_per_rect=True,
         )
         rect = layout["a"]
-        block = canvas[rect.y:rect.y + rect.h, rect.x:rect.x + rect.w].ravel()[:1000]
+        block = canvas[rect.y : rect.y + rect.h, rect.x : rect.x + rect.w].ravel()[
+            :1000
+        ]
         assert block[0] > 1.0, "outlier should exceed the unit range"
         bulk = block[1:]
-        assert np.all(bulk > 0.5), f"bulk should not be crushed by the outlier, got {bulk.min()}"
+        assert np.all(bulk > 0.5), (
+            f"bulk should not be crushed by the outlier, got {bulk.min()}"
+        )
 
     def test_normalize_per_rect_handles_all_zero_rect(self):
         params = {"a": 4}
@@ -505,10 +607,14 @@ class TestPlaceWeightsOnCanvas:
         # All-zero weights should not raise (no division by zero)
         weights = {"a": np.zeros(4, dtype=np.float32)}
         canvas = place_weights_on_canvas(
-            weights, layout, width=10, height=10, normalize_per_rect=True,
+            weights,
+            layout,
+            width=10,
+            height=10,
+            normalize_per_rect=True,
         )
         rect = layout["a"]
-        block = canvas[rect.y:rect.y + rect.h, rect.x:rect.x + rect.w]
+        block = canvas[rect.y : rect.y + rect.h, rect.x : rect.x + rect.w]
         assert (block == 0.0).all()
 
     def test_normalize_per_rect_default_is_true(self):
@@ -519,7 +625,7 @@ class TestPlaceWeightsOnCanvas:
         weights = {"a": np.array([1.0, 2.0, 3.0, 4.0], dtype=np.float32)}
         canvas = place_weights_on_canvas(weights, layout, width=10, height=10)
         rect = layout["a"]
-        block = canvas[rect.y:rect.y + rect.h, rect.x:rect.x + rect.w].ravel()
+        block = canvas[rect.y : rect.y + rect.h, rect.x : rect.x + rect.w].ravel()
         # Default normalise: values divided by the percentile scale
         scale = np.quantile(np.abs(weights["a"]), tuning.WEIGHT_VMAX_PERCENTILE / 100.0)
         np.testing.assert_allclose(block[:4], weights["a"] / scale, rtol=1e-6)
@@ -551,9 +657,15 @@ class TestComputeTextOverlays:
             ),
         ]
         layout = compute_layout(
-            params, sections=sections, width=400, height=400,
-            section_gutter=10, group_gutter=0, item_gutter=2,
-            label_gap_px=16, section_label_height=24,
+            params,
+            sections=sections,
+            width=400,
+            height=400,
+            section_gutter=10,
+            group_gutter=0,
+            item_gutter=2,
+            label_gap_px=16,
+            section_label_height=24,
             min_section_width=80,
         )
         return layout, sections

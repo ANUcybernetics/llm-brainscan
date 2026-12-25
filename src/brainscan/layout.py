@@ -151,9 +151,7 @@ def _section_param_total(section: Section, param_counts: dict[str, int]) -> int:
     return sum(param_counts.get(name, 0) for name in iter_param_names(section))
 
 
-def _column_width(
-    item_counts: list[int], height: int, gutter: int
-) -> int:
+def _column_width(item_counts: list[int], height: int, gutter: int) -> int:
     """Compute the minimum column width that fits all items in the given height.
 
     Uses the total param count as a starting estimate, then widens if
@@ -253,8 +251,12 @@ def compute_layout(
                     y_cursor += label_gap_px if item.label is not None else item_gutter
                 h = math.ceil(count / col_w)
                 rect = Rect(
-                    x=x_cursor, y=y_cursor, w=col_w, h=h,
-                    count=count, name=item.param_name,
+                    x=x_cursor,
+                    y=y_cursor,
+                    w=col_w,
+                    h=h,
+                    count=count,
+                    name=item.param_name,
                 )
                 layout[item.param_name] = rect
                 y_cursor += h
@@ -273,11 +275,7 @@ def compute_text_overlays(
     """
     overlays: list[TextOverlay] = []
     for section in sections:
-        rects = [
-            layout[name]
-            for name in iter_param_names(section)
-            if name in layout
-        ]
+        rects = [layout[name] for name in iter_param_names(section) if name in layout]
         if not rects:
             continue
         sx = min(r.x for r in rects)
@@ -351,7 +349,9 @@ def place_weights_on_canvas(
         block = np.zeros(rect.h * rect.w, dtype=np.float32)
         n = min(rect.count, flat.size, block.size)
         block[:n] = flat[:n]
-        canvas[rect.y:rect.y + rect.h, rect.x:rect.x + rect.w] = block.reshape(rect.h, rect.w)
+        canvas[rect.y : rect.y + rect.h, rect.x : rect.x + rect.w] = block.reshape(
+            rect.h, rect.w
+        )
     return canvas
 
 

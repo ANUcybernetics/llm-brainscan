@@ -17,6 +17,7 @@ log = logging.getLogger(__name__)
 sd: Any = None
 try:
     import sounddevice as _sounddevice
+
     sd = _sounddevice
 except Exception:  # noqa: BLE001, S110  # pragma: no cover
     pass
