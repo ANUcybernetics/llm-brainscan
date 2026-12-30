@@ -7,12 +7,12 @@ they say is added to its training data.
 
 ## Concept
 
-A character-level GPT with ~28M trainable parameters --- sized so that every
+A character-level GPT with ~28M trainable parameters, sized so that every
 parameter gets exactly one pixel of an 8K canvas (7680×4320 = 33,177,600
 pixels), with the remainder left for gutters, labels and the text strip. The
 exhibition display currently runs at 4K@60, which shows one canvas pixel in
-every 2×2 block. Watch the model learn in real time: see attention heads form,
-MLP features sharpen, and embedding clusters emerge.
+every 2×2 block. Watch the model learn in real time as attention heads form, MLP
+features sharpen and embedding clusters emerge.
 
 The byte-level vocabulary (256 tokens) keeps embedding overhead under 1%, so
 nearly all pixels show the transformer weights where the interesting learning
@@ -42,8 +42,8 @@ JetPack 6.x ships Python 3.10 and the only CUDA-enabled torch wheels for
 aarch64 + CUDA 12.6 are cp310 (via
 [jetson-ai-lab](https://pypi.jetson-ai-lab.io)). The wheel source is already
 declared in `pyproject.toml` with a `python_version == '3.10'` marker, so
-`uv sync` picks the right wheel automatically — just pin Python 3.10 locally and
-install the audio backend:
+`uv sync` picks the right wheel. Pin Python 3.10 locally and install the audio
+backend:
 
 ```sh
 cat > mise.local.toml <<EOF
@@ -84,19 +84,19 @@ hears, on the machine itself. These options are for an exhibition:
 
 ### Seed corpus
 
-The exhibition uses **PG-19** (~11 GB of Project Gutenberg books published
+The exhibition uses PG-19 (~11 GB of Project Gutenberg books published
 before 1919) as its seed corpus. On the Jetson it lives at
 `/ssd/brainscan/data/pg19.bin` and is passed via `--data`. Build it once with
-the inline-deps download script:
+the download script, which declares its dependencies inline:
 
 ```sh
 mise exec -- uv run scripts/download_pg19.py data/pg19.bin
 mise exec -- uv run python -m brainscan.train --data data/pg19.bin
 ```
 
-If `--data` is omitted the train loop falls back to **Tiny Shakespeare** (~1 MB,
+If `--data` is omitted the train loop falls back to Tiny Shakespeare (~1 MB,
 auto-downloaded to `data/shakespeare.txt`). That is only useful for quick dev
-runs and tests — at 28 M parameters the model memorises it within a few thousand
+runs and tests. At 28 M parameters the model memorises it within a few thousand
 steps, so weight evolution stops being interesting almost immediately.
 
 ## Architecture
@@ -153,18 +153,19 @@ bottom 224 px is a two-lane text strip (audience / model).
 └────────────────────────────────────────────────┘ ▼
 ```
 
-The default model is `n_embd=540`, yielding ~28 M parameters, which leaves room
-for the gutters and labels inside the 4096 px weight region.
+The default `n_embd=540` gives ~28 M parameters, which leaves room for the
+gutters and labels inside the 4096 px weight region.
 
 ## Hardware
 
 - **dev**: any machine with a CUDA GPU and a Vulkan-capable display
 - **target**: NVIDIA Jetson Orin 64GB connected to an 8K panel, driven at 4K@60
-  (an 8K signal needs 1:1 pixel mapping; disable torch.compile for ARM64)
+  (1:1 pixel mapping needs an 8K signal). Disable torch.compile on ARM64.
 
-The `--live` mode uses rendercanvas with GLFW for fullscreen presentation. On
-the Jetson's shared memory architecture, the fragment shader normalises weights
-on the GPU (no CPU-side normalisation pass), minimising memory copies.
+The `--live` mode uses rendercanvas with GLFW for fullscreen presentation. Each
+weight matrix is scaled to its own range on the CPU (`place_weights_on_canvas`
+in `src/brainscan/layout.py`), and the fragment shader maps the values to
+colours.
 
 ## Licence
 
