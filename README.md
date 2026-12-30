@@ -9,10 +9,10 @@ they say is added to its training data.
 
 A character-level GPT with ~28M trainable parameters, sized so that every
 parameter gets exactly one pixel of an 8K canvas (7680×4320 = 33,177,600
-pixels), with the remainder left for gutters, labels and the text strip. The
-exhibition display currently runs at 4K@60, which shows one canvas pixel in
-every 2×2 block. Watch the model learn in real time as attention heads form, MLP
-features sharpen and embedding clusters emerge.
+pixels), with the remainder left for gutters, labels and the text strip. At
+4K@60 the display shows one canvas pixel in every 2×2 block. Watch the model
+learn in real time as attention heads form, MLP features sharpen and embedding
+clusters emerge.
 
 The byte-level vocabulary (256 tokens) keeps embedding overhead under 1%, so
 nearly all pixels show the transformer weights where the interesting learning
@@ -77,8 +77,7 @@ hears, on the machine itself. These options are for an exhibition:
 - `--speak`: say the model's replies aloud (needs `uv sync --extra tts`)
 - `--drone`: play a low drone whose pitch follows the training loss
 - `--rebirth-at "MON 02:00"`: start again from an untrained model at that time
-  each week, with what visitors said in the last two weeks still in the training
-  data
+  each week, with what visitors said in recent weeks still in the training data
 
 `deploy/brainscan.service` is the systemd user unit that runs the exhibition.
 
@@ -125,28 +124,28 @@ src/brainscan/
 ## Display layout
 
 Information flows left to right across the 8K canvas. The top 4096px contains
-weight matrices (one pixel per parameter), separated by 40 px section gutters
-and labelled by an in-gutter section band (`EMBED`, `BLK 0..7`, `OUT`). Inside
-each transformer block, attn and mlp groups are split by a 20 px gutter; the
-four substantial matrices carry tiny labels `qkv`, `proj`, `up`, `down`. The
-bottom 224 px is a two-lane text strip (audience / model).
+weight matrices (one pixel per parameter), separated by section gutters and
+labelled by an in-gutter section band (`EMBED`, `BLK 0..7`, `OUT`). Inside each
+transformer block, attn and mlp groups are split by a narrower gutter; the four
+substantial matrices carry tiny labels `qkv`, `proj`, `up`, `down`. The bottom
+224 px is a two-lane text strip (audience / model).
 
 ```
  7680 px
 ◄──────────────────────────────────────────────────────────────────────►
 ┌────┬─────────┬─────────┬   …   ┬─────────┬────┐ ▲
-│EMBE│  BLK 0  │  BLK 1  │       │  BLK 7  │OUT │ │ 24 px section-label band
+│EMBE│  BLK 0  │  BLK 1  │       │  BLK 7  │OUT │ │ section-label band
 │ wte│  qkv    │  qkv    │       │  qkv    │ln_f│ │
 │ wpe│  c_attn │  c_attn │       │  c_attn │... │ │
 │    │  proj   │  proj   │       │  proj   │head│ │ 4096 px weight region
 │    │  c_proj │  c_proj │       │  c_proj │    │ │ (gutters zero-padded)
-│    │  ─ ─ ─  │  ─ ─ ─  │       │  ─ ─ ─  │    │ │ 20 px attn/mlp gutter
+│    │  ─ ─ ─  │  ─ ─ ─  │       │  ─ ─ ─  │    │ │ attn/mlp gutter
 │    │  up     │  up     │       │  up     │    │ │
 │    │  c_fc   │  c_fc   │       │  c_fc   │    │ │
 │    │  down   │  down   │       │  down   │    │ │
 │    │  c_proj │  c_proj │       │  c_proj │    │ │
 └────┴─────────┴─────────┴   …   ┴─────────┴────┘ ▼
-                40 px section gutters
+                section gutters
 ┌────────────────────────────────────────────────┐ ▲
 │ Audience lane (112 px, 4× scale, warm cream)   │ │ 224 px text strip
 │ Model lane    (112 px, 4× scale, cool ramp)    │ │
@@ -163,9 +162,8 @@ gutters and labels inside the 4096 px weight region.
   (1:1 pixel mapping needs an 8K signal). Disable torch.compile on ARM64.
 
 The `--live` mode uses rendercanvas with GLFW for fullscreen presentation. Each
-weight matrix is scaled to its own range on the CPU (`place_weights_on_canvas`
-in `src/brainscan/layout.py`), and the fragment shader maps the values to
-colours.
+weight matrix is scaled to its own range on the CPU, and the fragment shader
+maps the values to colours.
 
 ## Licence
 
