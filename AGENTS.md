@@ -22,7 +22,7 @@ and wall-clock time, so visitors in the same week see the same brain growing.
 
 ## Key constraints
 
-- total trainable params must fit in layout area (7680 × 4128 = 31,703,040 px)
+- total trainable params must fit in layout area (7680 × 4096 = 31,457,280 px)
 - character-level (vocab_size=256) to minimise embedding overhead
 - must run on NVIDIA Jetson Orin 64GB (no torch.compile on ARM64)
 - dev machine has an RTX 6000 Ada; Jetson is the deployment target
@@ -37,7 +37,7 @@ mode is set outside this repo (xrandr on the Jetson). At the deployed 3840 ×
 the parameters, and the lane glyphs at half size. Native 8K shows every
 parameter 1:1.
 
-The top 4128px contains weight matrices laid out left to right: `EMBED` → 8
+The top 4096px contains weight matrices laid out left to right: `EMBED` → 8
 block columns (`BLK 0..7`) → `OUT`. Sections are separated by 40 px gutters;
 inside each block column, the `attn` and `mlp` groups are separated by a 20 px
 group gutter. The four substantial matrices in each block (`c_attn`,
