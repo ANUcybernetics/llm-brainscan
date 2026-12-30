@@ -1,7 +1,9 @@
 # LLM Brainscan
 
-Visualise transformer weight changes during training and activations during
-inference, displayed on a 7680×4320 (8K) canvas with one pixel per parameter.
+Visualise a transformer's weights as it trains, on a 7680×4320 (8K) canvas with
+one pixel per parameter. Visitors can talk to the model while it does: their
+words and its replies run along a strip at the bottom of the canvas, and what
+they say is added to its training data.
 
 ## Concept
 
@@ -69,6 +71,17 @@ mise exec -- uv run python -m brainscan.train --live --save-images
 `--live` opens a fullscreen window showing weight matrices in real time (one
 canvas pixel per parameter). `--save-images` writes frames to `output/frames/`.
 
+The microphone is on unless you give `--no-mic`. Whisper transcribes what it
+hears, on the machine itself. These options are for an exhibition:
+
+- `--speak`: say the model's replies aloud (needs `uv sync --extra tts`)
+- `--drone`: play a low drone whose pitch follows the training loss
+- `--rebirth-at "MON 02:00"`: start again from an untrained model at that time
+  each week, with what visitors said in the last two weeks still in the training
+  data
+
+`deploy/brainscan.service` is the systemd user unit that runs the exhibition.
+
 ### Seed corpus
 
 The exhibition uses **PG-19** (~11 GB of Project Gutenberg books published
@@ -93,13 +106,20 @@ window (~28M parameters).
 
 ```
 src/brainscan/
-├── model.py      # character-level GPT
-├── data.py       # byte-level encode/decode and batching
-├── snapshot.py   # weight capture, deltas, activation hooks
-├── layout.py     # 8K canvas layout engine
-├── font.py       # bitmap font atlas for GPU text rendering
-├── renderer.py   # wgpu offscreen + live fullscreen renderer
-└── train.py      # training with snapshot and live display integration
+├── model.py         # character-level GPT
+├── data.py          # byte-level encode/decode and batching
+├── snapshot.py      # weight capture
+├── layout.py        # 8K canvas layout engine
+├── font.py          # bitmap font atlas for GPU text rendering
+├── lanes.py         # character buffers for the text strip
+├── renderer.py      # wgpu offscreen + live fullscreen renderer
+├── stt.py           # microphone input and transcription
+├── conversation.py  # when the model talks to itself, listens and replies
+├── tts.py           # spoken replies
+├── audio_drone.py   # the drone
+├── rebirth.py       # the weekly restart
+├── tuning.py        # settings for the conversation
+└── train.py         # training loop, display and the pieces above
 ```
 
 ## Display layout
